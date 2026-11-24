@@ -1,0 +1,79 @@
+[
+  {
+    "ref": "design-refs/home-1440.png",
+    "width": 1440,
+    "diff": "1.82%",
+    "heightOff": 0,
+    "pass": "PASS"
+  },
+  {
+    "ref": "design-refs/home-hero-1440.png",
+    "width": 1440,
+    "diff": "2.85%",
+    "heightOff": 0,
+    "pass": "FAIL"
+  },
+  {
+    "ref": "design-refs/home-offer-1440.png",
+    "width": 1440,
+    "diff": "1.58%",
+    "heightOff": 0,
+    "pass": "PASS"
+  },
+  {
+    "ref": "design-refs/home-experience-1440.png",
+    "width": 1440,
+    "diff": "1.65%",
+    "heightOff": 0,
+    "pass": "PASS"
+  },
+  {
+    "ref": "design-refs/home-stay-1440.png",
+    "width": 1440,
+    "diff": "1.68%",
+    "heightOff": 0,
+    "pass": "PASS"
+  },
+  {
+    "ref": "design-refs/home-kilimanjaro-1440.png",
+    "width": 1440,
+    "diff": "1.95%",
+    "heightOff": 0,
+    "pass": "PASS"
+  },
+  {
+    "ref": "design-refs/home-why-1440.png",
+    "width": 1440,
+    "diff": "1.69%",
+    "heightOff": 0,
+    "pass": "PASS"
+  },
+  {
+    "ref": "design-refs/home-included-1440.png",
+    "width": 1440,
+    "diff": "1.81%",
+    "heightOff": 0,
+    "pass": "PASS"
+  },
+  {
+    "ref": "design-refs/home-quote-1440.png",
+    "width": 1440,
+    "diff": "2.82%",
+    "heightOff": 0,
+    "pass": "FAIL"
+  },
+  {
+    "ref": "design-refs/home-faq-1440.png",
+    "width": 1440,
+    "diff": "0.95%",
+    "heightOff": 0,
+    "pass": "PASS"
+  },
+  {
+    "ref": "design-refs/home-footer-1440.png",
+    "width": 1440,
+    "diff": "1.45%",
+    "heightOff": 0,
+    "pass": "PASS"
+  }
+]

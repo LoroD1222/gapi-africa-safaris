@@ -1,0 +1,32 @@
+{
+  "name": "gapi-safaris-offer",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build --webpack",
+    "start": "next start",
+    "lint": "tsc --noEmit",
+    "compare": "node scripts/compare.mjs",
+    "compare:all": "node scripts/compare-all.mjs"
+  },
+  "dependencies": {
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "latest",
+    "@types/pngjs": "latest",
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "lighthouse": "^13.6.0",
+    "pixelmatch": "latest",
+    "playwright": "latest",
+    "pngjs": "latest",
+    "postcss": "latest",
+    "tailwindcss": "4.3.5",
+    "typescript": "latest"
+  }
+}

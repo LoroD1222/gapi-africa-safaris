@@ -1,0 +1,121 @@
+{
+  "results": [
+    {
+      "width": 320,
+      "clientWidth": 320,
+      "scrollWidth": 320,
+      "scrollHeight": 18488,
+      "horizontalOverflow": 0,
+      "brokenImages": [],
+      "emptyLinks": [],
+      "smallTargets": [],
+      "consoleErrors": []
+    },
+    {
+      "width": 360,
+      "clientWidth": 360,
+      "scrollWidth": 360,
+      "scrollHeight": 17828,
+      "horizontalOverflow": 0,
+      "brokenImages": [],
+      "emptyLinks": [],
+      "smallTargets": [],
+      "consoleErrors": []
+    },
+    {
+      "width": 375,
+      "clientWidth": 375,
+      "scrollWidth": 375,
+      "scrollHeight": 17575,
+      "horizontalOverflow": 0,
+      "brokenImages": [],
+      "emptyLinks": [],
+      "smallTargets": [],
+      "consoleErrors": []
+    },
+    {
+      "width": 390,
+      "clientWidth": 390,
+      "scrollWidth": 390,
+      "scrollHeight": 17417,
+      "horizontalOverflow": 0,
+      "brokenImages": [],
+      "emptyLinks": [],
+      "smallTargets": [],
+      "consoleErrors": []
+    },
+    {
+      "width": 414,
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollHeight": 17314,
+      "horizontalOverflow": 0,
+      "brokenImages": [],
+      "emptyLinks": [],
+      "smallTargets": [],
+      "consoleErrors": []
+    },
+    {
+      "width": 768,
+      "clientWidth": 768,
+      "scrollWidth": 768,
+      "scrollHeight": 14751,
+      "horizontalOverflow": 0,
+      "brokenImages": [],
+      "emptyLinks": [],
+      "smallTargets": [],
+      "consoleErrors": []
+    },
+    {
+      "width": 1024,
+      "clientWidth": 1024,
+      "scrollWidth": 1024,
+      "scrollHeight": 10210,
+      "horizontalOverflow": 0,
+      "brokenImages": [],
+      "emptyLinks": [],
+      "smallTargets": [],
+      "consoleErrors": []
+    },
+    {
+      "width": 1280,
+      "clientWidth": 1280,
+      "scrollWidth": 1280,
+      "scrollHeight": 10165,
+      "horizontalOverflow": 0,
+      "brokenImages": [],
+      "emptyLinks": [],
+      "smallTargets": [],
+      "consoleErrors": []
+    },
+    {
+      "width": 1440,
+      "clientWidth": 1440,
+      "scrollWidth": 1440,
+      "scrollHeight": 10165,
+      "horizontalOverflow": 0,
+      "brokenImages": [],
+      "emptyLinks": [],
+      "smallTargets": [],
+      "consoleErrors": []
+    },
+    {
+      "width": 1920,
+      "clientWidth": 1920,
+      "scrollWidth": 1920,
+      "scrollHeight": 10165,
+      "horizontalOverflow": 0,
+      "brokenImages": [],
+      "emptyLinks": [],
+      "smallTargets": [],
+      "consoleErrors": []
+    }
+  ],
+  "interactions": {
+    "accommodationChoiceWorks": true,
+    "faqWorks": true,
+    "requiredValidationWorks": true,
+    "stepTwoWorks": true,
+    "confirmationWorks": true
+  }
+}

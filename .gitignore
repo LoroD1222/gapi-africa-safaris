@@ -1,0 +1,23 @@
+.next/
+node_modules/
+*.tsbuildinfo
+.DS_Store
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Local credentials and deployment state
+.env*
+!.env.example
+.vercel/
+
+# Regenerable visual-test output; retain the final audit evidence
+/design-diff/*
+!/design-diff/summary.json
+!/design-diff/lighthouse-final.json
+!/design-diff/lighthouse-final-repeat.json
+!/design-diff/lighthouse-final-third.json
+!/design-diff/responsive/
+/design-diff/responsive/*
+!/design-diff/responsive/summary.json

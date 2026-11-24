@@ -1,0 +1,13 @@
+[
+  { "route": "/", "ref": "design-refs/home-1440.png", "width": 1440 },
+  { "route": "/", "ref": "design-refs/home-hero-1440.png", "width": 1440, "selector": "#hero" },
+  { "route": "/", "ref": "design-refs/home-offer-1440.png", "width": 1440, "selector": "#offer" },
+  { "route": "/", "ref": "design-refs/home-experience-1440.png", "width": 1440, "selector": "#experience" },
+  { "route": "/", "ref": "design-refs/home-stay-1440.png", "width": 1440, "selector": "#stay" },
+  { "route": "/", "ref": "design-refs/home-kilimanjaro-1440.png", "width": 1440, "selector": "#kilimanjaro" },
+  { "route": "/", "ref": "design-refs/home-why-1440.png", "width": 1440, "selector": "#why-gapi" },
+  { "route": "/", "ref": "design-refs/home-included-1440.png", "width": 1440, "selector": "#included" },
+  { "route": "/", "ref": "design-refs/home-quote-1440.png", "width": 1440, "selector": "#quote" },
+  { "route": "/", "ref": "design-refs/home-faq-1440.png", "width": 1440, "selector": "#faq" },
+  { "route": "/", "ref": "design-refs/home-footer-1440.png", "width": 1440, "selector": "footer" }
+]
