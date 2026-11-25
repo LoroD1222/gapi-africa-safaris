@@ -1,0 +1,344 @@
+import assert from "node:assert/strict";
+import fs from "node:fs/promises";
+import { chromium } from "playwright";
+
+const base = process.env.BASE_URL || "http://localhost:3000";
+const outputDirectory = process.env.OUTPUT_DIR || "design-diff/interactions";
+const browser = await chromium.launch();
+const results = [];
+const expectedAccommodationImages = {
+  Comfort: {
+    serengeti: {
+      src: "/images/stay-comfort-serengeti.webp",
+      alt: "Thatched-roof tented cottages among trees at Ikoma, an example of a simple safari camp",
+    },
+    zanzibar: {
+      src: "/images/stay-comfort-zanzibar.webp",
+      alt: "Small beach cottages and thatched parasols beneath Zanzibar palms",
+    },
+  },
+  Premium: {
+    serengeti: {
+      src: "/images/stay-serengeti.webp",
+      alt: "Canvas safari lodge with a wooden veranda",
+    },
+    zanzibar: {
+      src: "/images/stay-zanzibar.webp",
+      alt: "Zanzibar beach resort framed by palms",
+    },
+  },
+  Luxury: {
+    serengeti: {
+      src: "/images/stay-luxury-serengeti.webp",
+      alt: "Infinity pool and loungers overlooking the landscape at a Serengeti safari lodge",
+    },
+    zanzibar: {
+      src: "/images/stay-luxury-zanzibar.webp",
+      alt: "Aerial view of beachfront villas, palm gardens and a pier in Zanzibar",
+    },
+  },
+};
+
+await fs.mkdir(outputDirectory, { recursive: true });
+
+function radio(scope, name, value) {
+  return scope.locator(`input[type="radio"][name="${name}"][value="${value}"]`);
+}
+
+async function choose(scope, name, value) {
+  // The transparent native input covers the full visible choice target.
+  await radio(scope, name, value).check();
+  assert.equal(await radio(scope, name, value).isChecked(), true, `${name}: ${value} should be selected`);
+}
+
+async function accommodationContent(page) {
+  return page.locator("[data-stay-title], [data-stay-description]").allTextContents();
+}
+
+async function assertStyle(page, style) {
+  assert.equal(await radio(page.locator(".stay__selector"), "stay-accommodation", style).isChecked(), true);
+  assert.equal(await radio(page.locator("[data-quote-form]"), "accommodation", style).isChecked(), true);
+}
+
+async function assertStyleImages(page, style) {
+  for (const place of ["serengeti", "zanzibar"]) {
+    const expected = expectedAccommodationImages[style][place];
+    const image = page.locator(`[data-stay-image="${place}"]`);
+    await image.scrollIntoViewIfNeeded();
+    assert.equal(await image.getAttribute("src"), expected.src, `${style} ${place}: the selected photo source should change`);
+    assert.equal(await image.getAttribute("alt"), expected.alt, `${style} ${place}: photo alternative text should match`);
+    await page.waitForFunction(({ place, src }) => {
+      const image = document.querySelector(`[data-stay-image="${place}"]`);
+      return image?.complete && image.naturalWidth > 0 && new URL(image.currentSrc).pathname === src;
+    }, { place, src: expected.src });
+    const credit = page.locator(`[data-stay-credit="${place}"]`);
+    const creditExpected = place === "serengeti" && style !== "Premium";
+    assert.equal(await credit.isVisible(), creditExpected, `${style} ${place}: photo credit visibility`);
+    if (creditExpected) {
+      assert.equal(await credit.getAttribute("href"), `/image-credits.html#${style.toLowerCase()}-safari`);
+    }
+  }
+}
+
+async function assertNoOverflow(page, width, stage) {
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  assert.ok(overflow <= 0, `${width}px ${stage}: horizontal overflow is ${overflow}px`);
+}
+
+function expectedMessage(details) {
+  return [
+    "Hello GAPI Africa Safaris, I would like a quote for the Serengeti + Zanzibar offer.",
+    "",
+    `Travel dates: ${details.dates}`,
+    `Adults: ${details.adults}`,
+    `Children: ${details.children}`,
+    `Accommodation: ${details.accommodation}`,
+    `Kilimanjaro add-on: ${details.kilimanjaro}`,
+    `Name: ${details.name}`,
+    `Email: ${details.email}`,
+    `WhatsApp: ${details.phone || "Not provided"}`,
+    `Notes: ${details.message || "None"}`,
+  ].join("\n");
+}
+
+async function assertPreparedRequest(page, details) {
+  await page.getByRole("heading", { name: "Request received." }).waitFor();
+  assert.equal(await page.locator("[data-quote-done]").isVisible(), true);
+  assert.equal(await page.locator("[data-quote-form]").isVisible(), false);
+  const href = await page.locator("[data-quote-whatsapp]").getAttribute("href");
+  const url = new URL(href);
+  assert.equal(url.origin, "https://wa.me");
+  assert.equal(url.pathname, "/255755002863");
+  const message = url.searchParams.get("text");
+  assert.equal(message, expectedMessage(details), "WhatsApp must contain every current form value with real newlines");
+  assert.ok(message.includes("\n"), "Message should contain newline separators");
+  assert.equal(message.includes("\\n"), false, "Message must not contain literal backslash-n separators");
+  assert.doesNotMatch(message, /\b(?:null|undefined)\b/);
+  const review = await page.locator("[data-quote-review]").innerText();
+  for (const value of [details.dates, details.accommodation, details.name, details.email]) {
+    assert.ok(review.includes(value), `Review should show ${value}`);
+  }
+  assert.match(review, /Kilimanjaro/i);
+}
+
+async function runAtWidth(width) {
+  const page = await browser.newPage({ viewport: { width, height: 900 } });
+  page.setDefaultTimeout(15_000);
+  const errors = [];
+  const submissions = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  // Exercise the complete email submission flow without sending a real email.
+  await page.route("**/api/enquiry", async (route) => {
+    submissions.push(route.request().postDataJSON());
+    await route.fulfill({ status: 202, contentType: "application/json", body: JSON.stringify({ ok: true, id: `test-${submissions.length}` }) });
+  });
+  // No test should navigate to or send a real inquiry to WhatsApp.
+  await page.route("https://wa.me/**", (route) => route.abort());
+
+  try {
+    const response = await page.goto(base, { waitUntil: "networkidle" });
+    assert.equal(response?.status(), 200, `${base} should serve the homepage successfully`);
+    await page.evaluate(() => document.fonts.ready);
+    const stay = page.locator(".stay__selector");
+    const form = page.locator("[data-quote-form]");
+    const done = page.locator("[data-quote-done]");
+    const next = form.getByRole("button", { name: "Next: Contact details" });
+    const submit = form.getByRole("button", { name: "Send My Request" });
+    const details = {
+      dates: "October 2027",
+      adults: "3",
+      children: "1",
+      accommodation: "Comfort",
+      kilimanjaro: "Yes",
+      name: "Alex Safari",
+      email: "alex.safari@example.com",
+      phone: "+44 7700 900123",
+      message: "We enjoy birdwatching & beach walks.\nPlease suggest a relaxed itinerary.",
+    };
+
+    await assertStyle(page, "Premium");
+    await assertStyleImages(page, "Premium");
+    const premiumContent = await accommodationContent(page);
+    assert.equal(premiumContent.length, 4, "Both accommodation cards should have a title and description");
+    assert.ok(premiumContent.includes("Kubu Kubu Lodge"));
+    assert.ok(premiumContent.includes("Nungwi / Kendwa"));
+
+    // Native radio groups support arrows and one tab stop for the selected item.
+    await radio(stay, "stay-accommodation", "Premium").focus();
+    await page.keyboard.press("ArrowRight");
+    await assertStyle(page, "Luxury");
+    assert.equal(await radio(stay, "stay-accommodation", "Luxury").evaluate((element) => element === document.activeElement), true);
+    await page.keyboard.press("Tab");
+    assert.notEqual(await page.evaluate(() => document.activeElement?.getAttribute("name")), "stay-accommodation");
+    await page.keyboard.press("Shift+Tab");
+    assert.equal(await radio(stay, "stay-accommodation", "Luxury").evaluate((element) => element === document.activeElement), true);
+    await page.keyboard.press("ArrowLeft");
+    await assertStyle(page, "Premium");
+
+    // Dispatch consecutive real radio click events before image requests settle.
+    await page.evaluate(() => {
+      for (const style of ["Comfort", "Luxury", "Premium", "Comfort", "Luxury"]) {
+        document.querySelector(`input[name="stay-accommodation"][value="${style}"]`).click();
+      }
+    });
+    await assertStyle(page, "Luxury");
+    await assertStyleImages(page, "Luxury");
+
+    const contentByStyle = {};
+    for (const style of ["Comfort", "Luxury", "Premium"]) {
+      await choose(stay, "stay-accommodation", style);
+      await assertStyle(page, style);
+      await assertStyleImages(page, style);
+      contentByStyle[style] = await accommodationContent(page);
+      if (style !== "Premium") {
+        for (let index = 0; index < premiumContent.length; index += 1) {
+          assert.notEqual(contentByStyle[style][index], premiumContent[index], `${style}: each accommodation title and description should change`);
+        }
+      }
+      await page.locator("#stay").screenshot({ path: `${outputDirectory}/stay-${style.toLowerCase()}-${width}.png`, animations: "disabled" });
+    }
+    assert.deepEqual(contentByStyle.Premium, premiumContent, "Returning to Premium should restore the original content");
+    assert.notDeepEqual(contentByStyle.Comfort, contentByStyle.Luxury);
+
+    await choose(form, "accommodation", "Comfort");
+    await assertStyle(page, "Comfort");
+    await assertStyleImages(page, "Comfort");
+    assert.deepEqual(await accommodationContent(page), contentByStyle.Comfort, "The form should update the accommodation cards too");
+    await assertNoOverflow(page, width, "selected accommodation");
+    await page.locator("#stay").screenshot({ path: `${outputDirectory}/stay-comfort-${width}.png`, animations: "disabled" });
+
+    await page.getByRole("link", { name: "Ask About Kilimanjaro" }).click();
+    assert.equal(new URL(page.url()).hash, "#quote");
+    assert.equal(await radio(form, "kilimanjaro", "Yes").isChecked(), true);
+    await assertStyle(page, "Comfort");
+
+    await next.click();
+    assert.equal(await form.getAttribute("data-step"), "1", "Required travel details should prevent advancing");
+    assert.equal(await form.locator('input[name="dates"]').evaluate((element) => element.validity.valueMissing), true);
+    await form.locator('input[name="dates"]').fill(details.dates);
+    await form.locator('input[name="adults"]').fill(details.adults);
+    await form.locator('input[name="children"]').fill(details.children);
+    await next.click();
+    assert.equal(await form.getAttribute("data-step"), "2");
+    let summary = await form.locator("[data-quote-summary]").innerText();
+    for (const value of [details.dates, details.adults, details.children, details.accommodation]) {
+      assert.ok(summary.includes(value), `Step-two summary should show ${value}`);
+    }
+    assert.match(summary, /Kilimanjaro/i);
+
+    await submit.click();
+    assert.equal(await done.isVisible(), false, "Missing required contact fields should prevent preparing the request");
+    await form.locator('input[name="name"]').fill(details.name);
+    await form.locator('input[name="email"]').fill("invalid-email");
+    await submit.click();
+    assert.equal(await done.isVisible(), false, "Invalid email should prevent preparing the request");
+    assert.equal(await form.locator('input[name="email"]').evaluate((element) => element.validity.typeMismatch), true);
+    await form.locator('input[name="email"]').fill(details.email);
+    await form.locator('input[name="phone"]').fill(details.phone);
+    await form.locator('textarea[name="message"]').fill(details.message);
+
+    await form.getByRole("button", { name: "Back", exact: true }).click();
+    assert.equal(await form.getAttribute("data-step"), "1");
+    for (const name of ["dates", "adults", "children"]) {
+      assert.equal(await form.locator(`input[name="${name}"]`).inputValue(), details[name]);
+    }
+    await assertStyle(page, "Comfort");
+    assert.equal(await radio(form, "kilimanjaro", "Yes").isChecked(), true);
+    await next.click();
+    for (const name of ["name", "email", "phone"]) {
+      assert.equal(await form.locator(`input[name="${name}"]`).inputValue(), details[name]);
+    }
+    assert.equal(await form.locator('textarea[name="message"]').inputValue(), details.message);
+    await submit.click();
+    await assertPreparedRequest(page, details);
+    assert.equal(submissions.length, 1, "The quote form should submit once through the enquiry API");
+    assert.deepEqual(submissions[0], {
+      source: "homepage-quote",
+      tripTitle: "Serengeti Safari + Zanzibar Special Offer",
+      dates: details.dates,
+      adults: details.adults,
+      children: details.children,
+      accommodation: details.accommodation,
+      kilimanjaro: details.kilimanjaro,
+      name: details.name,
+      email: details.email,
+      phone: details.phone,
+      message: details.message,
+      website: "",
+    });
+    await assertNoOverflow(page, width, "prepared request");
+    await done.screenshot({ path: `${outputDirectory}/request-ready-${width}.png`, animations: "disabled" });
+
+    await page.getByRole("button", { name: "Edit request", exact: true }).click();
+    assert.equal(await form.isVisible(), true);
+    assert.equal(await form.getAttribute("data-step"), "1");
+    assert.equal(await done.isVisible(), false);
+    for (const name of ["dates", "adults", "children", "name", "email", "phone"]) {
+      assert.equal(await form.locator(`input[name="${name}"]`).inputValue(), details[name]);
+    }
+    details.dates = "February 2028";
+    details.adults = "4";
+    details.children = "0";
+    details.accommodation = "Luxury";
+    details.kilimanjaro = "No";
+    details.phone = "";
+    details.message = "";
+    await form.locator('input[name="dates"]').fill(details.dates);
+    await form.locator('input[name="adults"]').fill(details.adults);
+    await form.locator('input[name="children"]').fill(details.children);
+    await choose(form, "accommodation", details.accommodation);
+    await choose(form, "kilimanjaro", details.kilimanjaro);
+    await assertStyle(page, details.accommodation);
+    await assertStyleImages(page, details.accommodation);
+    await next.click();
+    summary = await form.locator("[data-quote-summary]").innerText();
+    assert.ok(summary.includes(details.dates));
+    assert.ok(summary.includes(details.accommodation));
+    await form.locator('input[name="phone"]').fill(details.phone);
+    await form.locator('textarea[name="message"]').fill(details.message);
+    await submit.click();
+    await assertPreparedRequest(page, details);
+    assert.equal(submissions.length, 2, "Editing and resending should create a second API submission");
+    assert.equal(submissions[1].dates, details.dates);
+    assert.equal(submissions[1].accommodation, details.accommodation);
+    assert.equal(submissions[1].kilimanjaro, details.kilimanjaro);
+
+    await page.getByRole("link", { name: "Get My Free Quote", exact: true }).first().click();
+    assert.equal(await form.isVisible(), true, "A quote CTA should reopen a prepared request");
+    assert.equal(await form.getAttribute("data-step"), "1");
+    assert.equal(await done.isVisible(), false);
+    assert.equal(await form.locator('input[name="dates"]').inputValue(), details.dates);
+    await assertStyle(page, details.accommodation);
+
+    const faq = page.locator(".faq-item").nth(1);
+    const faqButton = faq.getByRole("button");
+    const expanded = await faqButton.getAttribute("aria-expanded");
+    await faqButton.focus();
+    await page.keyboard.press("Enter");
+    assert.equal(await faqButton.getAttribute("aria-expanded"), expanded === "true" ? "false" : "true");
+    assert.equal(await faq.locator("p").isVisible(), expanded !== "true");
+    await page.keyboard.press("Enter");
+    assert.equal(await faqButton.getAttribute("aria-expanded"), expanded);
+
+    await assertNoOverflow(page, width, "final state");
+    assert.deepEqual(errors, [], `${width}px: browser errors`);
+    results.push({ width, passed: true, accommodationSync: true, accommodationImages: true, rapidImageSwitching: true, photoCredits: true, keyboard: true, formValidation: true, resendSubmission: true, completePayload: true, editAndReopen: true, contextualCta: true, faq: true, browserErrors: errors });
+    console.log(`${width}px: accommodation text/photos, keyboard, Resend API submission, payload, editing, CTA and FAQ passed`);
+  } catch (error) {
+    await page.screenshot({ path: `${outputDirectory}/failure-${width}.png` }).catch(() => {});
+    throw error;
+  } finally {
+    await page.close();
+  }
+}
+
+try {
+  for (const width of [1440, 375, 320]) await runAtWidth(width);
+  await fs.writeFile(`${outputDirectory}/summary.json`, JSON.stringify({ base, results }, null, 2));
+  console.log(`Interaction regression checks passed at ${results.map(({ width }) => width).join(", ")}px.`);
+} finally {
+  await browser.close();
+}

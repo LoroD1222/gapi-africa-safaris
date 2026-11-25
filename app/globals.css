@@ -121,6 +121,15 @@ button {
   width: 1px;
 }
 
+/* Entry points to the itinerary collection; kept separate from the offer layout. */
+.itineraries-nav-link { color: var(--paper); font-size: 14px; font-weight: 600; white-space: nowrap; }
+.itineraries-nav-link:hover { color: var(--gold-light); }
+.itineraries-nav-link span { margin-left: 4px; }
+@media(max-width:800px) {
+  .itineraries-nav-link { font-size: 12px; }
+}
+@media(max-width:380px) { .itineraries-nav-link { font-size: 10px; } .itineraries-nav-link span { display: none; } }
+
 .skip-link {
   background: var(--paper);
   border-radius: 4px;
@@ -753,6 +762,8 @@ footer { contain-intrinsic-size: auto 140px; }
 }
 
 .stay__selector p { color: var(--muted); font-size: 15px; line-height: 20px; }
+.stay__selector > div:first-child { min-width: 0; padding-right: 20px; }
+.stay__selector .choice-group { flex-shrink: 0; }
 
 .choice-group { display: flex; gap: 12px; }
 
@@ -769,9 +780,24 @@ footer { contain-intrinsic-size: auto 140px; }
   justify-content: center;
   min-height: 50px;
   padding: 13px 22px;
+  position: relative;
+  transition: background-color 160ms ease, border-color 160ms ease;
 }
 
-.choice--selected {
+.choice input[type="radio"] {
+  cursor: pointer;
+  height: 100%;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  position: absolute;
+  width: 100%;
+  z-index: 1;
+}
+
+.choice:hover { border-color: var(--terracotta); }
+.choice:has(input:focus-visible) { outline: 3px solid var(--terracotta); outline-offset: 4px; }
+.choice:has(input:checked) {
   background: var(--blush);
   border: 1.5px solid var(--terracotta);
   font-weight: 600;
@@ -781,12 +807,13 @@ footer { contain-intrinsic-size: auto 140px; }
   border: 1px solid var(--line);
   border-radius: 50%;
   height: 16px;
+  flex: 0 0 16px;
   position: relative;
   width: 16px;
 }
 
-.choice--selected .choice__radio { border: 2px solid var(--terracotta); }
-.choice--selected .choice__radio::after {
+.choice input:checked ~ .choice__radio { border: 2px solid var(--terracotta); }
+.choice input:checked ~ .choice__radio::after {
   background: var(--terracotta);
   border-radius: 50%;
   content: "";
@@ -822,7 +849,8 @@ footer { contain-intrinsic-size: auto 140px; }
 }
 
 .stay-card__image img { object-fit: cover; }
-.stay-card__image > span {
+.stay-card__image > span,
+.stay-card__credit {
   background: rgba(35, 27, 20, 0.55);
   border-radius: 999px;
   bottom: 16px;
@@ -833,6 +861,9 @@ footer { contain-intrinsic-size: auto 140px; }
   padding: 6px 12px;
   position: absolute;
 }
+
+.stay-card__credit { left: auto; right: 16px; text-decoration: underline; text-underline-offset: 3px; }
+.stay-card__credit:hover { background: var(--ink); }
 
 .stay-card h3 {
   font-family: var(--font-display), serif;
@@ -1160,13 +1191,48 @@ footer { contain-intrinsic-size: auto 140px; }
 .quote-form__actions { display: flex; gap: 12px; justify-content: flex-end; width: 100%; }
 .quote-form--done { justify-content: center; }
 .quote-form--done > p { color: var(--muted); font-size: 16px; line-height: 1.6; }
+.quote-form__summary {
+  background: var(--sand);
+  border-left: 3px solid var(--terracotta);
+  border-radius: 4px;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  padding: 12px 16px;
+  width: 100%;
+}
+.form-honeypot { position:absolute!important; width:1px!important; height:1px!important; overflow:hidden!important; clip:rect(0 0 0 0)!important; white-space:nowrap!important; }
+.quote-form__status { min-height:20px; margin:0; color:var(--muted); font-size:13px; font-weight:600; line-height:1.5; }
+.quote-form__status:empty { min-height:0; }
+.quote-form__status[data-state="sending"] { color:#7b5d20; }
+.quote-form__status[data-state="success"] { color:#4f642e; }
+.quote-form__status[data-state="error"] { color:#a33b22; }
+.quote-form button:disabled { cursor:wait; opacity:.68; }
+.quote-review { font-size: 15px; line-height: 1.5; margin: 0; width: 100%; }
+.quote-review > div { border-bottom: 1px solid var(--line); display: grid; gap: 16px; grid-template-columns: 120px minmax(0, 1fr); padding: 10px 0; }
+.quote-review dt { color: var(--muted); }
+.quote-review dd { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.quote-form--done .button { max-width: 100%; }
+
+/* Additional form states grow with their content instead of clipping it to the artboard. */
+.quote:has([data-step="2"]) { height: auto; min-height: 958px; }
+.quote:has([data-step="2"]) .quote__card { height: auto; }
+.quote-form[data-step="2"],
+.quote-form--done { height: auto; min-height: 822px; }
+.quote:has([data-step="2"]) .quote__recap { height: auto; min-height: 822px; }
+
+@media (min-width: 1200px) {
+  .quote:has([data-step="2"]) { padding: 24px 0 112px; }
+  .quote:has([data-step="2"]) .quote__card { left: auto; margin-inline: auto; position: relative; top: auto; }
+}
 
 /* Not found */
 .not-found {
   align-items: center;
   background:
     linear-gradient(rgba(35, 27, 20, 0.8), rgba(35, 27, 20, 0.9)),
-    url("/images/hero-zanzibar.jpg") center / cover;
+    url("/images/hero-serengeti-hq.webp") center / cover;
   color: var(--paper);
   display: flex;
   flex-direction: column;
@@ -1242,11 +1308,17 @@ footer {
 .footer__contacts a { align-items: center; color: rgba(247, 244, 239, 0.85); display: flex; font-size: 14px; font-weight: 500; gap: 8px; line-height: 18px; }
 .footer__contacts a:hover { color: var(--gold-light); }
 
-/* Keep the 1440px artboard composition centered on wider displays. */
+/* Extend the 1440px art direction edge-to-edge on wider displays while
+   keeping the copy and controls aligned to the original Figma grid. */
 @media (min-width: 1441px) {
-  .hero__photo--safari { left: calc(50% - 720px); }
-  .hero__photo--zanzibar { left: calc(50% - 160px); }
-  .hero__scrim { left: calc(50% - 600px); }
+  .hero__photo { width: 61.111111vw; }
+  .hero__photo--safari { left: 0; }
+  .hero__photo--zanzibar {
+    left: 38.888889vw;
+    -webkit-mask-size: 100% 900px;
+    mask-size: 100% 900px;
+  }
+  .hero__scrim { left: 8.333333vw; width: 83.333333vw; }
   .hero__header { left: calc(50% - 672px); width: 1344px; }
   .hero__copy { left: calc(50% - 490px); }
   .photo-label--left { left: calc(50% - 672px); }
@@ -1275,6 +1347,7 @@ footer {
 
 /* Tablet and small desktop */
 @media (max-width: 1199px) {
+  .hero__header .main-site-link { display: none; }
   .experience { contain-intrinsic-size: auto 2600px; }
   .stay { contain-intrinsic-size: auto 2200px; }
   .kilimanjaro { contain-intrinsic-size: auto 2200px; }
@@ -1455,10 +1528,17 @@ footer {
 
   .quote { padding: 24px 16px 72px; }
   .quote__card { display: flex; flex-direction: column; }
-  .quote__recap { height: 680px; width: 100%; }
-  .quote__recap-content { left: 28px; top: 40px; width: calc(100% - 56px); }
+  .quote__recap { height: auto; min-height: 680px; padding: 40px 28px; width: 100%; }
+  .quote__recap-content { left: auto; position: relative; top: auto; width: 100%; }
   .quote__recap h2 { font-size: 38px; white-space: normal; }
+  .quote__recap .check-item { align-items: flex-start; white-space: normal; }
   .quote-form { min-height: 0; padding: 44px 28px; }
+  .quote-form[data-step="2"],
+  .quote-form--done { min-height: 0; }
+  .quote:has([data-step="2"]) .quote__recap { height: auto; min-height: 680px; }
+  .quote-form__summary,
+  .quote-review { font-size: 16px; }
+  .quote-form--done .button { width: 100%; }
   .field input,
   .field textarea { font-size: 16px; }
   .field-row { flex-direction: column; }
@@ -1493,7 +1573,9 @@ footer {
   .why__facts { grid-template-columns: 1fr; }
   .guide-grid { grid-template-columns: 1fr; }
   .guide-card__image { height: 380px; }
-  .quote__recap { height: 720px; }
+  .quote__recap { min-height: 720px; }
+  .quote:has([data-step="2"]) .quote__recap { min-height: 720px; }
+  .quote-review > div { gap: 4px; grid-template-columns: 1fr; }
   .quote__recap h2 { font-size: 34px; }
   .quote__recap .check-item { align-items: flex-start; font-size: 16px; }
   .included-card { padding-inline: 24px; }
@@ -1505,6 +1587,12 @@ footer {
   .footer__contacts a { font-size: 16px; }
   .included-card li { font-size: 16px; }
   .stay__selector p { font-size: 16px; }
+}
+
+@media (max-width: 520px) {
+  .hero__header .button { display: none; }
+  .hero__header-actions { gap: 14px; }
+  .itineraries-nav-link { font-size: 13px; }
 }
 
 @media (max-width: 340px) {

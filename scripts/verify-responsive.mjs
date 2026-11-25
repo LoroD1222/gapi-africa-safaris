@@ -71,9 +71,11 @@ for (const width of widths) {
 const interactionPage = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 await interactionPage.goto(base, { waitUntil: "networkidle" });
 
-const luxury = interactionPage.locator(".stay__selector button", { hasText: "Luxury" });
-await luxury.click();
-const accommodationChoiceWorks = (await luxury.getAttribute("aria-pressed")) === "true";
+const luxury = interactionPage.locator('input[name="stay-accommodation"][value="Luxury"]');
+await luxury.check();
+const accommodationChoiceWorks = await luxury.isChecked()
+  && await interactionPage.locator('input[name="accommodation"][value="Luxury"]').isChecked()
+  && (await interactionPage.locator('[data-stay-title="serengeti"]').textContent()).includes("Luxury");
 
 const secondFaq = interactionPage.locator(".faq-item").nth(1).locator("button");
 await secondFaq.click();
@@ -90,8 +92,13 @@ await interactionPage.locator('input[name="email"]').fill("traveller@example.com
 await interactionPage.getByRole("button", { name: "Send My Request" }).click();
 const confirmationWorks = await interactionPage.getByRole("heading", { name: "Your request is ready." }).isVisible()
   && (await interactionPage.locator("[data-quote-whatsapp]").getAttribute("href"))?.includes("text=");
+const requestText = new URL(await interactionPage.locator("[data-quote-whatsapp]").getAttribute("href")).searchParams.get("text");
+const completeRequestWorks = requestText.includes("Travel dates: July 2027")
+  && requestText.includes("Accommodation: Luxury")
+  && requestText.includes("Adults: 2")
+  && !requestText.includes(": null");
 
-const interactions = { accommodationChoiceWorks, faqWorks, requiredValidationWorks, stepTwoWorks, confirmationWorks };
+const interactions = { accommodationChoiceWorks, faqWorks, requiredValidationWorks, stepTwoWorks, confirmationWorks, completeRequestWorks };
 await interactionPage.close();
 await browser.close();
 

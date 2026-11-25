@@ -1,6 +1,7 @@
 import type { AppProps } from "next/app";
 import localFont from "next/font/local";
 import "../app/globals.css";
+import "leaflet/dist/leaflet.css";
 
 const dmSans = localFont({
   src: "../app/fonts/dm-sans-latin.woff2",

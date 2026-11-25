@@ -1,9 +1,11 @@
 import Image from "next/image";
 import { AccommodationSelector, FaqList, faqs, InteractionScript, QuoteForm } from "./Interactive";
+import { accommodationStyles } from "./accommodation";
 
 const WHATSAPP_URL = "https://wa.me/255755002863";
 const PHONE_URL = "tel:+255755002863";
 const EMAIL_URL = "mailto:info@gapiafricasafaris.com";
+const MAIN_SITE_URL = "https://gapiafricasafaris.com/";
 const IMAGE_BLUR = "data:image/gif;base64,R0lGODlhAQABAIAAAO3k1v///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 
 function Icon({ src, size = 18, className = "" }: { src: string; size?: number; className?: string }) {
@@ -18,13 +20,15 @@ function ButtonLink({
   children,
   href = "#quote",
   variant = "primary",
+  kilimanjaro = false,
 }: {
   children: React.ReactNode;
   href?: string;
   variant?: "primary" | "light" | "dark";
+  kilimanjaro?: boolean;
 }) {
   return (
-    <a className={`button button--${variant}`} href={href}>
+    <a className={`button button--${variant}`} href={href} data-quote-kilimanjaro={kilimanjaro || undefined}>
       <span>{children}</span>
       {variant === "primary" ? <ArrowIcon /> : null}
     </a>
@@ -52,21 +56,20 @@ function Hero() {
       <div className="hero__photo hero__photo--safari">
         <Image
           alt="Zebras and wildebeest crossing the golden Serengeti plains"
-          src="/images/hero-zanzibar.jpg"
+          src="/images/hero-serengeti-hq.webp"
           fill
-          loading="eager"
-          fetchPriority="high"
-          quality={75}
+          priority
+          quality={90}
           sizes="(max-width: 800px) 100vw, 61vw"
         />
       </div>
       <div className="hero__photo hero__photo--zanzibar">
         <Image
           alt="Turquoise water and a white-sand Zanzibar beach"
-          src="/images/hero-safari.jpg"
+          src="/images/hero-zanzibar-hq.webp"
           fill
-          loading="lazy"
-          quality={75}
+          loading="eager"
+          quality={90}
           sizes="(max-width: 800px) 100vw, 61vw"
         />
       </div>
@@ -82,6 +85,7 @@ function Hero() {
           height={78}
         />
         <div className="hero__header-actions">
+          <a className="itineraries-nav-link" href="/itineraries">Our itineraries <span aria-hidden="true">↗</span></a>
           <a className="contact-link contact-link--hero" href={WHATSAPP_URL} target="_blank" rel="noreferrer" aria-label="Chat with GAPI Africa Safaris on WhatsApp">
             <Icon src="/icons/hero-4.svg" size={18} />
             <span>WhatsApp +255 755 002 863</span>
@@ -293,21 +297,23 @@ function Stay() {
       <div className="stay__cards">
         <article className="stay-card">
           <div className="stay-card__image">
-            <Image src="/images/stay-serengeti.webp" alt="Canvas safari lodge with a wooden veranda" fill unoptimized loading="lazy" placeholder="blur" blurDataURL={IMAGE_BLUR} sizes="(max-width: 800px) 100vw, 588px" />
+            <Image data-stay-image="serengeti" src={accommodationStyles.Premium.serengeti.image} alt={accommodationStyles.Premium.serengeti.imageAlt} fill unoptimized loading="lazy" placeholder="blur" blurDataURL={IMAGE_BLUR} sizes="(max-width: 800px) 100vw, 588px" />
             <span>Example photo</span>
+            <a className="stay-card__credit" data-stay-credit="serengeti" href="/image-credits.html" target="_blank" rel="noreferrer" aria-label="Safari example photo credits (opens in a new tab)" hidden>Photo credit</a>
           </div>
           <Eyebrow>Days 1–3 · Serengeti</Eyebrow>
-          <h3>Serengeti Safari Camps &amp; Lodges</h3>
-          <p>Stay in carefully selected safari camps and lodges that let you enjoy the Serengeti even after your game drives are finished.</p>
+          <h3 data-stay-title="serengeti">{accommodationStyles.Premium.serengeti.title}</h3>
+          <p data-stay-description="serengeti">{accommodationStyles.Premium.serengeti.description}</p>
         </article>
         <article className="stay-card">
           <div className="stay-card__image">
-            <Image src="/images/stay-zanzibar.webp" alt="Zanzibar beach resort framed by palms" fill unoptimized loading="lazy" placeholder="blur" blurDataURL={IMAGE_BLUR} sizes="(max-width: 800px) 100vw, 588px" />
+            <Image data-stay-image="zanzibar" src={accommodationStyles.Premium.zanzibar.image} alt={accommodationStyles.Premium.zanzibar.imageAlt} fill unoptimized loading="lazy" placeholder="blur" blurDataURL={IMAGE_BLUR} sizes="(max-width: 800px) 100vw, 588px" />
             <span>Example photo</span>
+            <a className="stay-card__credit" data-stay-credit="zanzibar" href="/image-credits.html" target="_blank" rel="noreferrer" aria-label="Zanzibar example photo credits (opens in a new tab)" hidden>Photo credit</a>
           </div>
           <Eyebrow>Days 4–7 · Zanzibar</Eyebrow>
-          <h3>Zanzibar Beach Hotels &amp; Resorts</h3>
-          <p>After your safari, enjoy comfortable beachside accommodation with time to relax, swim and explore Zanzibar.</p>
+          <h3 data-stay-title="zanzibar">{accommodationStyles.Premium.zanzibar.title}</h3>
+          <p data-stay-description="zanzibar">{accommodationStyles.Premium.zanzibar.description}</p>
         </article>
       </div>
     </section>
@@ -340,7 +346,7 @@ function Kilimanjaro() {
             <Image src="/images/kilimanjaro.webp" alt="Tents at a Kilimanjaro mountain camp" fill unoptimized loading="lazy" placeholder="blur" blurDataURL={IMAGE_BLUR} sizes="234px" />
           </div>
           <small>Photos from GAPI Kilimanjaro treks</small>
-          <ButtonLink href={WHATSAPP_URL} variant="dark">Ask About Kilimanjaro</ButtonLink>
+          <ButtonLink kilimanjaro variant="dark">Ask About Kilimanjaro</ButtonLink>
         </div>
       </div>
     </section>
@@ -421,8 +427,8 @@ const inclusionGroups = [
   },
   {
     title: "Confirmed in your quote",
-    icon: "/icons/included-3.svg",
-    bullet: "/icons/included-4.svg",
+    icon: "/icons/included-4.svg",
+    bullet: "/icons/included-3.svg",
     tone: "gold",
     items: [
       "Safari vehicle details",
@@ -523,6 +529,7 @@ function Footer() {
         <div><strong>GAPI Africa Safaris</strong><span>Arusha, Tanzania · 100% Tanzanian owned · TATO member</span></div>
       </div>
       <div className="footer__contacts">
+        <a href={MAIN_SITE_URL} target="_blank" rel="noreferrer">Visit main GAPI website <span aria-hidden="true">↗</span></a>
         <a href={PHONE_URL}><Icon src="/icons/footer-1.svg" size={16} />+255 755 002 863</a>
         <a href={EMAIL_URL}><Icon src="/icons/footer-2.svg" size={16} />info@gapiafricasafaris.com</a>
       </div>

@@ -3,20 +3,27 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --webpack",
     "build": "next build --webpack",
     "start": "next start",
     "lint": "tsc --noEmit",
     "compare": "node scripts/compare.mjs",
-    "compare:all": "node scripts/compare-all.mjs"
+    "compare:all": "node scripts/compare-all.mjs",
+    "test:interactions": "node scripts/verify-interactions.mjs",
+    "test:itineraries": "node scripts/verify-itineraries.mjs",
+    "test:itinerary-enquiry": "node scripts/verify-itinerary-enquiry.mjs"
   },
   "dependencies": {
+    "leaflet": "^1.9.4",
+    "lucide-react": "^0.468.0",
     "next": "16.4.6",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "resend": "^6.39.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.5",
+    "@types/leaflet": "^1.9.21",
     "@types/node": "latest",
     "@types/pngjs": "latest",
     "@types/react": "latest",

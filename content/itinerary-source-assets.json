@@ -1,0 +1,74 @@
+{
+  "sourcePage": "https://gapiafricasafaris.com/all-itineraries/",
+  "retrievedOn": "2026-11-24",
+  "status": "Six itineraries implemented locally. Layout adapted from the user's Golden Dream itinerary reference; content and photography from GAPI. Not deployed by this change.",
+  "images": [
+    {
+      "file": "kilimanjaro.webp",
+      "source": "https://gapiafricasafaris.com/wp-content/uploads/2026/03/kilimanjaro-tanzani-2026-03-15-23-24-22-utc-scaled.avif",
+      "category": "Kilimanjaro"
+    },
+    {
+      "file": "safari.webp",
+      "source": "https://gapiafricasafaris.com/wp-content/uploads/2026/03/majestic-lion-resting-in-the-savannah-2026-01-09-09-42-53-utc-scaled.avif",
+      "category": "Safari"
+    },
+    {
+      "file": "day-trek.webp",
+      "source": "https://gapiafricasafaris.com/wp-content/uploads/2026/02/mount-kilimanjaro-kenya-landscapes-highest-mountai-2026-03-10-02-00-30-utc-scaled.avif",
+      "category": "Day trips"
+    },
+    {
+      "file": "zanzibar.webp",
+      "source": "https://gapiafricasafaris.com/wp-content/uploads/2026/04/aerial-view-of-beautiful-hotel-on-the-water-in-oce-2026-03-17-00-24-15-utc-scaled.avif",
+      "category": "Zanzibar"
+    },
+    {
+      "file": "migration.webp",
+      "source": "https://gapiafricasafaris.com/wp-content/uploads/2026/04/herd-of-wildebeest-at-the-serengeti-national-park-2026-01-05-04-42-04-utc-1-scaled.avif",
+      "category": "Safari / combo imagery"
+    },
+    {
+      "file": "island.webp",
+      "source": "https://gapiafricasafaris.com/wp-content/uploads/2026/03/aerial-view-of-sandy-beach-blue-sea-bungalows-f-2026-03-15-23-30-20-utc-scaled.avif",
+      "category": "Beach / combo imagery"
+    },
+    {
+      "file": "kilimanjaro-savannah.webp",
+      "source": "https://gapiafricasafaris.com/wp-content/uploads/2026/04/kilimanjaro-on-african-savannah-2026-03-16-02-08-10-utc-3-scaled.avif",
+      "category": "Kilimanjaro day imagery"
+    },
+    {
+      "file": "cultural-encounter.webp",
+      "source": "https://gapiafricasafaris.com/wp-content/uploads/2026/03/masai-shepherd-watching-his-cows-masai-mara-natio-2026-01-09-10-09-02-utc-scaled.avif",
+      "category": "Cultural day imagery"
+    },
+    {
+      "file": "tarangire.webp",
+      "source": "https://gapiafricasafaris.com/wp-content/uploads/2026/04/elephant-walking-in-the-savanna-with-a-baobab-at-t-2026-03-17-14-42-55-utc-scaled.avif",
+      "category": "Tarangire day imagery"
+    },
+    {
+      "file": "ngorongoro.webp",
+      "source": "https://gapiafricasafaris.com/wp-content/uploads/2026/03/a-buffalo-with-oxpeckers-perched-on-its-back-amids-2026-01-09-08-53-43-utc-scaled.avif",
+      "category": "Ngorongoro day imagery"
+    },
+    {
+      "file": "serengeti-pair.webp",
+      "source": "https://gapiafricasafaris.com/wp-content/uploads/2026/04/young-male-african-lion-and-lioness-in-the-maasai-2026-01-09-14-49-50-utc.avif",
+      "category": "Serengeti day imagery"
+    },
+    {
+      "file": "zebras.webp",
+      "source": "https://gapiafricasafaris.com/wp-content/uploads/2026/03/group-of-zebras-splashing-around-in-a-river-in-mas-2026-03-18-13-44-56-utc-scaled.avif",
+      "category": "Safari day imagery"
+    },
+    {
+      "file": "kilimanjaro-camp.webp",
+      "source": "https://commons.wikimedia.org/wiki/File:Camp_on_Lemosho.jpg",
+      "category": "Kilimanjaro accommodation example",
+      "license": "Public domain",
+      "credit": "Lemosho.net"
+    }
+  ]
+}

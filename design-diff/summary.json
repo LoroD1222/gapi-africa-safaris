@@ -2,14 +2,14 @@
   {
     "ref": "design-refs/home-1440.png",
     "width": 1440,
-    "diff": "1.82%",
+    "diff": "3.21%",
     "heightOff": 0,
-    "pass": "PASS"
+    "pass": "FAIL"
   },
   {
     "ref": "design-refs/home-hero-1440.png",
     "width": 1440,
-    "diff": "2.85%",
+    "diff": "19.76%",
     "heightOff": 0,
     "pass": "FAIL"
   },
@@ -30,7 +30,7 @@
   {
     "ref": "design-refs/home-stay-1440.png",
     "width": 1440,
-    "diff": "1.68%",
+    "diff": "1.61%",
     "heightOff": 0,
     "pass": "PASS"
   },
@@ -51,7 +51,7 @@
   {
     "ref": "design-refs/home-included-1440.png",
     "width": 1440,
-    "diff": "1.81%",
+    "diff": "1.77%",
     "heightOff": 0,
     "pass": "PASS"
   },
@@ -60,7 +60,7 @@
     "width": 1440,
     "diff": "2.82%",
     "heightOff": 0,
-    "pass": "FAIL"
+    "pass": "PASS"
   },
   {
     "ref": "design-refs/home-faq-1440.png",
@@ -72,7 +72,7 @@
   {
     "ref": "design-refs/home-footer-1440.png",
     "width": 1440,
-    "diff": "1.45%",
+    "diff": "1.64%",
     "heightOff": 0,
     "pass": "PASS"
   }

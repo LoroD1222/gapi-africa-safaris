@@ -3,9 +3,9 @@ import LandingPage from "@/components/LandingPage";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://gapiafricasafaris.com";
 
-// `unstable_runtimeJS` is a legacy Pages Router optimization that Next.js 16
-// still honors at build time, although it is no longer present in its TS type.
-export const config = { unstable_runtimeJS: false } as unknown as { runtime?: string };
+// Keep this a static object so both Turbopack and webpack can read it.
+// The static homepage needs only its small inline interaction script.
+export const config = { runtime: "nodejs", unstable_runtimeJS: false };
 
 export default function Home() {
   return (
