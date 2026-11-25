@@ -309,6 +309,14 @@
 .directoryCtaActions .primary { flex-shrink: 0; }
 .directoryCtaActions .textLink { align-self: center; min-height: 32px; }
 
+@media(min-width:1201px) {
+  .hero {
+    width: 100%;
+    max-width: none;
+    padding-inline: max(48px, calc((100vw - 1200px) / 2 + 48px));
+    border-radius: 0;
+  }
+}
 @media(min-width:1500px) { .hero { min-height: 660px; } }
 @media(max-width:1200px) {
   .shell { width: calc(100% - 68px); }

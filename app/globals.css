@@ -1267,12 +1267,14 @@ footer { contain-intrinsic-size: auto 140px; }
 /* FAQ */
 .faq {
   background: var(--sand);
-  height: 983px;
+  height: auto;
+  min-height: 983px;
+  padding: 104px 48px 112px;
 }
 
-.faq__heading { gap: 14px; left: 554px; position: absolute; top: 104px; width: 332px; }
+.faq__heading { gap: 14px; margin: 0 auto; position: relative; width: 332px; }
 .faq__heading h2 { font-size: 46px; letter-spacing: -0.368px; line-height: 61px; white-space: nowrap; }
-.faq__list { border-top: 1px solid var(--line); left: 300px; position: absolute; top: 236px; width: 840px; }
+.faq__list { border-top: 1px solid var(--line); margin: 40px auto 0; position: relative; width: min(100%, 840px); }
 .faq-item { border-bottom: 1px solid var(--line); padding: 24px 0; }
 .faq-item button { align-items: center; background: transparent; border: 0; cursor: pointer; display: flex; gap: 24px; padding: 0; text-align: left; width: 100%; }
 .faq-item button > span:first-child { flex: 1; font-family: var(--font-display), serif; font-size: 22px; font-weight: 500; line-height: 1.25; }
@@ -1280,7 +1282,7 @@ footer { contain-intrinsic-size: auto 140px; }
 .faq-item.is-open { display: flex; flex-direction: column; gap: 12px; }
 .faq-item.is-open .faq-item__toggle { background: var(--terracotta); border-color: var(--terracotta); }
 .faq-item > p { color: var(--muted); font-size: 16px; line-height: 1.6; }
-.faq__contact { bottom: 112px; color: var(--muted); font-size: 15px; left: 0; line-height: 20px; position: absolute; text-align: center; width: 100%; }
+.faq__contact { color: var(--muted); font-size: 15px; line-height: 20px; margin-top: 40px; position: relative; text-align: center; width: 100%; }
 .faq__contact a { color: var(--terracotta); font-weight: 600; margin-left: 6px; }
 
 /* Footer */
@@ -1339,8 +1341,6 @@ footer {
   .why__intro { left: calc(50% - 602px); }
   .included__heading { left: calc(50% - 208px); }
   .included__grid { left: calc(50% - 599px); }
-  .faq__heading { left: calc(50% - 166px); }
-  .faq__list { left: calc(50% - 420px); }
   .footer__brand { left: calc(50% - 600px); }
   .footer__contacts { right: calc(50% - 600px); }
 }
