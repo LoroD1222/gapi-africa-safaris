@@ -65,6 +65,26 @@ const images = {
     src: "/images/stay-zanzibar.webp",
     alt: "An example beach resort with a path leading toward the ocean",
   },
+  kilimanjaroHorombo: {
+    src: "/images/envato/kilimanjaro-horombo.webp",
+    alt: "Mount Kilimanjaro seen across the Horombo highlands",
+  },
+  kilimanjaroHikers: {
+    src: "/images/envato/kilimanjaro-hikers.webp",
+    alt: "Hikers crossing Kilimanjaro’s open alpine landscape",
+  },
+  safariTree: {
+    src: "/images/envato/serengeti-zebra-wildebeest.webp",
+    alt: "Zebra and wildebeest grazing beneath an acacia tree",
+  },
+  zanzibarDhow: {
+    src: "/images/envato/zanzibar-stone-town-dhow.webp",
+    alt: "A traditional dhow sailing off Stone Town, Zanzibar",
+  },
+  zanzibarMuyuni: {
+    src: "/images/envato/zanzibar-muyuni-beach.webp",
+    alt: "A traditional boat on the white sands of Muyuni Beach, Zanzibar",
+  },
 } satisfies Record<string, ItineraryImage>;
 
 const standardExclusions = [
@@ -103,7 +123,7 @@ export const itineraries: Itinerary[] = [
     description:
       "Follow a wide circuit around Kilimanjaro, from rainforest to open moorland and high mountain camps. The route approaches the summit from School Hut and descends through Mweka. This ten-day plan includes nine mountain days and a departure day; arrival arrangements are tailored separately.",
     hero: images.mountain,
-    gallery: [images.mountain, images.dayTrek, images.trek],
+    gallery: [images.mountain, images.kilimanjaroHikers, images.kilimanjaroHorombo],
     highlights: [
       "Lemosho rainforest approach",
       "Expansive views from the Shira Plateau",
@@ -202,7 +222,7 @@ export const itineraries: Itinerary[] = [
     summary: "Elephant country, community visits and the open plains, ending with a game drive inside Ngorongoro Crater.",
     description: "Combine northern Tanzania’s wildlife with visits around Lake Eyasi. Begin in Tarangire, continue into the Ndutu and Serengeti ecosystem, and finish in the Ngorongoro Highlands. The route balances time on game drives with cultural encounters and changing landscapes.",
     hero: images.safari,
-    gallery: [images.safari, images.migration, images.safariStay],
+    gallery: [images.safari, images.safariTree, images.migration],
     highlights: ["Tarangire’s elephants and baobabs", "Datoga and Hadzabe community visits", "Two days exploring the Ndutu ecosystem", "Ngorongoro Crater game drive"],
     route: ["Arusha", "Tarangire", "Lake Eyasi", "Ndutu", "Ngorongoro", "Arusha"],
     days: [
@@ -235,7 +255,7 @@ export const itineraries: Itinerary[] = [
     summary: "A guided day on Kilimanjaro’s forested Machame Route, with a picnic stop and a return to Arusha.",
     description: "Experience the mountain without a multi-day summit expedition. Travel to Machame Gate, walk through the montane rainforest toward Machame Camp, and return by the same trail. Your guide will adapt the pace and turnaround point to the group and conditions.",
     hero: images.dayTrek,
-    gallery: [images.dayTrek, images.mountain, images.trek],
+    gallery: [images.dayTrek, images.kilimanjaroHikers, images.kilimanjaroHorombo],
     highlights: ["Guided Machame rainforest walk", "Mountain flora and birdlife", "Picnic lunch on the trail", "Return transfers from Arusha"],
     route: ["Arusha", "Machame Gate", "Machame trail", "Machame Gate", "Arusha"],
     days: [
@@ -269,7 +289,7 @@ export const itineraries: Itinerary[] = [
     summary: "Stone Town stories, spice-farm discoveries and sunset sailing, followed by unhurried days beside the Indian Ocean.",
     description: "Begin with two nights in Stone Town before moving to the coast. Explore the island’s history and spices, enjoy a sunset dhow experience, and leave room for beach time or optional ocean adventures. Your resort and final activities are selected around your preferences.",
     hero: images.zanzibar,
-    gallery: [images.zanzibar, images.island, images.beachStay],
+    gallery: [images.zanzibar, images.zanzibarDhow, images.zanzibarMuyuni],
     highlights: ["Private Stone Town and spice tours", "A sunset dhow experience", "Six nights across town and coast", "Flexible beach and ocean days"],
     route: ["Zanzibar Airport", "Stone Town", "Spice farm", "Zanzibar coast", "Zanzibar Airport"],
     days: [
@@ -303,7 +323,7 @@ export const itineraries: Itinerary[] = [
     summary: "Three days of private Serengeti safari, followed by four Zanzibar days—with the extra beach day included free in this offer.",
     description: "Pair the Serengeti’s open plains with Zanzibar’s white-sand coast. This is the seven-day offer featured on our home page: three safari days and four days on the island. The sequence below is a sample arrangement; our team confirms the transfers, stays and daily timings in your quote.",
     hero: images.migration,
-    gallery: [images.migration, images.safari, images.zanzibar, images.island],
+    gallery: [images.migration, images.safariTree, images.zanzibarDhow, images.zanzibarMuyuni],
     highlights: ["Three days of private Serengeti safari", "Experienced local safari guide", "Four days on Zanzibar", "An extra Zanzibar day free in this offer"],
     route: ["Serengeti", "Zanzibar"],
     days: [
@@ -337,7 +357,7 @@ export const itineraries: Itinerary[] = [
     summary: "A journey for two through Ngorongoro and the Serengeti, ending with an unhurried Zanzibar north-coast stay.",
     description: "This customizable journey follows GAPI’s published ten-day honeymoon outline. Begin in Arusha, spend time around Ngorongoro and the Central Serengeti, then fly to Zanzibar for the final chapter. Private experiences, accommodation and flight arrangements are tailored to your dates and preferences.",
     hero: images.island,
-    gallery: [images.island, images.safari, images.migration, images.zanzibar],
+    gallery: [images.island, images.safariTree, images.migration, images.zanzibarDhow],
     highlights: ["Private safari time for two", "Ngorongoro Highlands and crater", "Three days in the Central Serengeti", "Zanzibar’s north-coast beaches"],
     route: ["Arusha", "Ngorongoro", "Central Serengeti", "Zanzibar north coast"],
     days: [
