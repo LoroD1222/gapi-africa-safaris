@@ -122,13 +122,29 @@ button {
 }
 
 /* Entry points to the itinerary collection; kept separate from the offer layout. */
-.itineraries-nav-link { color: var(--paper); font-size: 14px; font-weight: 600; white-space: nowrap; }
-.itineraries-nav-link:hover { color: var(--gold-light); }
+.itineraries-nav-link {
+  align-items: center;
+  background: rgba(35, 27, 20, 0.2);
+  border: 1px solid rgba(247, 244, 239, 0.62);
+  border-radius: 4px;
+  color: var(--paper);
+  display: inline-flex;
+  font-size: 14px;
+  font-weight: 600;
+  gap: 5px;
+  justify-content: center;
+  min-height: 46px;
+  padding: 11px 16px;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+  white-space: nowrap;
+}
+.itineraries-nav-link:hover { background: rgba(247, 244, 239, 0.12); border-color: var(--paper); color: var(--paper); transform: translateY(-1px); }
+.itineraries-nav-link:active { transform: translateY(1px); }
 .itineraries-nav-link span { margin-left: 4px; }
 @media(max-width:800px) {
-  .itineraries-nav-link { font-size: 12px; }
+  .itineraries-nav-link { font-size: 12px; min-height: 44px; padding: 9px 12px; }
 }
-@media(max-width:380px) { .itineraries-nav-link { font-size: 10px; } .itineraries-nav-link span { display: none; } }
+@media(max-width:380px) { .itineraries-nav-link { font-size: 11px; padding-inline: 10px; } .itineraries-nav-link span { display: none; } }
 
 .skip-link {
   background: var(--paper);
@@ -391,8 +407,24 @@ footer { contain-intrinsic-size: auto 140px; }
   gap: 8px;
 }
 
-.contact-link:hover {
-  color: var(--gold-light);
+.contact-link--hero {
+  background: rgba(35, 27, 20, 0.2);
+  border: 1px solid rgba(247, 244, 239, 0.62);
+  border-radius: 4px;
+  min-height: 46px;
+  padding: 11px 16px;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.contact-link--hero:hover {
+  background: rgba(247, 244, 239, 0.12);
+  border-color: var(--paper);
+  color: var(--paper);
+  transform: translateY(-1px);
+}
+
+.contact-link--hero:active {
+  transform: translateY(1px);
 }
 
 .hero__copy {
@@ -1306,9 +1338,27 @@ footer {
 .footer__brand > div { display: flex; flex-direction: column; gap: 4px; }
 .footer__brand strong { font-family: var(--font-display), serif; font-size: 18px; font-weight: 500; line-height: 24px; }
 .footer__brand span { color: rgba(247, 244, 239, 0.6); font-size: 14px; line-height: 18px; }
-.footer__contacts { display: flex; gap: 28px; position: absolute; right: 120px; top: 61px; }
-.footer__contacts a { align-items: center; color: rgba(247, 244, 239, 0.85); display: flex; font-size: 14px; font-weight: 500; gap: 8px; line-height: 18px; }
-.footer__contacts a:hover { color: var(--gold-light); }
+.footer__contacts { display: flex; gap: 10px; position: absolute; right: 120px; top: 48px; }
+.footer__contacts .footer__button {
+  align-items: center;
+  border: 1px solid rgba(247, 244, 239, 0.34);
+  border-radius: 4px;
+  color: var(--paper);
+  display: flex;
+  font-size: 13px;
+  font-weight: 600;
+  gap: 8px;
+  justify-content: center;
+  line-height: 18px;
+  min-height: 44px;
+  padding: 11px 14px;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+  white-space: nowrap;
+}
+.footer__contacts .footer__button:hover { background: rgba(247, 244, 239, 0.1); border-color: rgba(247, 244, 239, 0.72); color: var(--paper); transform: translateY(-1px); }
+.footer__contacts .footer__button:active { transform: translateY(1px); }
+.footer__contacts .footer__button--primary { background: var(--terracotta); border-color: var(--terracotta); }
+.footer__contacts .footer__button--primary:hover { background: var(--terracotta-hover); border-color: var(--terracotta-hover); }
 
 /* Extend the 1440px art direction edge-to-edge on wider displays while
    keeping the copy and controls aligned to the original Figma grid. */
@@ -1554,8 +1604,8 @@ footer {
   footer { padding: 36px 24px; }
   .footer__brand { align-items: flex-start; }
   .footer__brand span { white-space: normal; }
-  .footer__contacts { align-items: flex-start; flex-direction: column; gap: 14px; }
-  .footer__contacts a { min-height: 44px; }
+  .footer__contacts { align-items: stretch; flex-direction: column; gap: 10px; width: min(100%, 330px); }
+  .footer__contacts .footer__button { justify-content: flex-start; min-height: 48px; width: 100%; }
 }
 
 @media (max-width: 480px) {
@@ -1584,15 +1634,15 @@ footer {
   .footer__brand { gap: 14px; }
   .footer__brand > img { height: 50px; width: 70px; }
   .footer__brand span,
-  .footer__contacts a { font-size: 16px; }
+  .footer__contacts .footer__button { font-size: 15px; }
   .included-card li { font-size: 16px; }
   .stay__selector p { font-size: 16px; }
 }
 
 @media (max-width: 520px) {
   .hero__header .button { display: none; }
-  .hero__header-actions { gap: 14px; }
-  .itineraries-nav-link { font-size: 13px; }
+  .hero__header-actions { gap: 8px; }
+  .itineraries-nav-link { font-size: 12px; }
 }
 
 @media (max-width: 340px) {

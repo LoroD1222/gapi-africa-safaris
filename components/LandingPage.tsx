@@ -529,9 +529,9 @@ function Footer() {
         <div><strong>GAPI Africa Safaris</strong><span>Arusha, Tanzania · 100% Tanzanian owned · TATO member</span></div>
       </div>
       <div className="footer__contacts">
-        <a href={MAIN_SITE_URL} target="_blank" rel="noreferrer">Visit main GAPI website <span aria-hidden="true">↗</span></a>
-        <a href={PHONE_URL}><Icon src="/icons/footer-1.svg" size={16} />+255 755 002 863</a>
-        <a href={EMAIL_URL}><Icon src="/icons/footer-2.svg" size={16} />info@gapiafricasafaris.com</a>
+        <a className="footer__button footer__button--primary" href={MAIN_SITE_URL} target="_blank" rel="noreferrer">Visit main GAPI website <span aria-hidden="true">↗</span></a>
+        <a className="footer__button" href={PHONE_URL}><Icon src="/icons/footer-1.svg" size={16} />+255 755 002 863</a>
+        <a className="footer__button" href={EMAIL_URL}><Icon src="/icons/footer-2.svg" size={16} />info@gapiafricasafaris.com</a>
       </div>
     </footer>
   );
