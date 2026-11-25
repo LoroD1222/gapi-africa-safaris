@@ -74,16 +74,16 @@ const images = {
     alt: "Hikers crossing Kilimanjaro’s open alpine landscape",
   },
   safariTree: {
-    src: "/images/envato/serengeti-zebra-wildebeest.webp",
-    alt: "Zebra and wildebeest grazing beneath an acacia tree",
+    src: "/images/envato/serengeti-herd-landscape.webp",
+    alt: "Zebras and wildebeest grazing across the Serengeti plains",
   },
   zanzibarDhow: {
     src: "/images/envato/zanzibar-stone-town-dhow.webp",
     alt: "A traditional dhow sailing off Stone Town, Zanzibar",
   },
   zanzibarMuyuni: {
-    src: "/images/envato/zanzibar-muyuni-beach.webp",
-    alt: "A traditional boat on the white sands of Muyuni Beach, Zanzibar",
+    src: "/images/envato/zanzibar-muyuni-landscape.webp",
+    alt: "A traditional wooden boat on the white sands of Muyuni Beach, Zanzibar",
   },
 } satisfies Record<string, ItineraryImage>;
 
