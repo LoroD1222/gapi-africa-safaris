@@ -1,5 +1,6 @@
 import { Maximize2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type { CircleMarker, Map as LeafletMap, Polyline } from "leaflet";
 import type { ItineraryRouteStop } from "@/content/itinerary-route-stops";
 import s from "./ItineraryPages.module.css";
@@ -81,16 +82,21 @@ export default function ItineraryRouteMap({ stops, selectedIndex, onSelect }: { 
     return () => { document.body.style.overflow = previous; window.removeEventListener("keydown", keydown); opener?.focus(); };
   }, [expanded]);
 
+  const expandedMap = expanded && typeof document !== "undefined" ? createPortal(
+    <div className={s.mapModal} role="presentation" onMouseDown={() => setExpanded(false)}>
+      <div ref={dialog} className={s.mapDialog} id="expanded-route-map" role="dialog" aria-modal="true" aria-labelledby="route-map-title" onMouseDown={event => event.stopPropagation()}>
+        <header><div><p>Interactive route</p><h2 id="route-map-title">Explore this journey</h2></div><button ref={closeButton} type="button" onClick={() => setExpanded(false)} aria-label="Close interactive map"><X aria-hidden="true" /></button></header>
+        <div className={s.mapDialogBody}><div className={s.mapDialogCanvas}><MapCanvas stops={stops} selectedIndex={selectedIndex} onSelect={onSelect} expanded /></div><aside><p className={s.eyebrow}>Choose a destination</p><ol>{stops.map((stop, index) => <li key={`${stop.name}-${index}`}><button type="button" aria-pressed={selectedIndex === index} onClick={() => onSelect(index)}><span>{String(index + 1).padStart(2, "0")}</span><span><strong>{stop.name}</strong><small>{stop.label}</small></span></button></li>)}</ol>{active && <div className={s.mapDialogDetail} aria-live="polite"><small>Selected destination</small><h3>{active.name}</h3><p>{active.description}</p></div>}</aside></div>
+      </div>
+    </div>,
+    document.body,
+  ) : null;
+
   return <>
     <div className={s.mapCanvas}>
       <MapCanvas stops={stops} selectedIndex={selectedIndex} onSelect={onSelect} />
       <button ref={openButton} className={s.mapExpand} type="button" aria-haspopup="dialog" aria-controls="expanded-route-map" onClick={() => setExpanded(true)}><Maximize2 aria-hidden="true" /><span>Open map</span></button>
     </div>
-    {expanded && <div className={s.mapModal} role="presentation" onMouseDown={() => setExpanded(false)}>
-      <div ref={dialog} className={s.mapDialog} id="expanded-route-map" role="dialog" aria-modal="true" aria-labelledby="route-map-title" onMouseDown={event => event.stopPropagation()}>
-        <header><div><p>Interactive route</p><h2 id="route-map-title">Explore this journey</h2></div><button ref={closeButton} type="button" onClick={() => setExpanded(false)} aria-label="Close interactive map"><X aria-hidden="true" /></button></header>
-        <div className={s.mapDialogBody}><div className={s.mapDialogCanvas}><MapCanvas stops={stops} selectedIndex={selectedIndex} onSelect={onSelect} expanded /></div><aside><p className={s.eyebrow}>Choose a destination</p><ol>{stops.map((stop, index) => <li key={`${stop.name}-${index}`}><button type="button" aria-pressed={selectedIndex === index} onClick={() => onSelect(index)}><span>{String(index + 1).padStart(2, "0")}</span><span><strong>{stop.name}</strong><small>{stop.label}</small></span></button></li>)}</ol>{active && <div className={s.mapDialogDetail} aria-live="polite"><small>Selected destination</small><h3>{active.name}</h3><p>{active.description}</p></div>}</aside></div>
-      </div>
-    </div>}
+    {expandedMap}
   </>;
 }
