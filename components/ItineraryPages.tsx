@@ -21,6 +21,7 @@ import { getItineraryRouteStops } from "@/content/itinerary-route-stops";
 import { accommodationStyles } from "./accommodation";
 import ItineraryEnquiry from "./ItineraryEnquiry";
 import ItineraryRouteMap from "./ItineraryRouteMap";
+import WebsiteCredit from "./WebsiteCredit";
 import s from "./ItineraryPages.module.css";
 
 const origin = (process.env.NEXT_PUBLIC_SITE_URL || "https://gapiafricasafaris.com").replace(/\/$/, "");
@@ -64,7 +65,7 @@ export function TripShell({ children }: { children: ReactNode }) {
         <div><Image src="/images/gapi-logo.png" alt="GAPI Africa Safaris" width={85} height={60} /><h2>Your Tanzania. Your way.</h2><p>Locally planned journeys, from the mountain to the ocean.</p></div>
         <nav aria-label="Footer navigation"><a href={mainSiteUrl} target="_blank" rel="noreferrer">Visit main GAPI website ↗</a><a href="/itineraries">Explore all itineraries</a><a href="/">Serengeti + Zanzibar offer</a><a href="tel:+255755002863">+255 755 002 863</a><a href="mailto:info@gapiafricasafaris.com">info@gapiafricasafaris.com</a></nav>
       </div>
-      <div className={`${s.shell} ${s.footerBottom}`}><span>GAPI Africa Safaris · Arusha, Tanzania</span><span>Every journey starts with a conversation.</span></div>
+      <div className={`${s.shell} ${s.footerBottom}`}><span>GAPI Africa Safaris · Arusha, Tanzania</span><span>Every journey starts with a conversation.</span><WebsiteCredit /></div>
     </footer>
   </div>;
 }

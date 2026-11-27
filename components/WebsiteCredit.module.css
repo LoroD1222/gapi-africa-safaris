@@ -1,0 +1,90 @@
+.credit {
+  align-items: center;
+  border-radius: 6px;
+  color: inherit;
+  display: inline-flex;
+  gap: 7px;
+  justify-content: center;
+  min-height: 32px;
+  opacity: 0.78;
+  padding: 6px 9px;
+  transition: background-color 180ms ease, opacity 180ms ease, transform 180ms ease;
+  width: fit-content;
+}
+
+.credit > .label {
+  color: inherit;
+  font-family: var(--font-sans), "DM Sans", sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.icon {
+  display: block;
+  flex: 0 0 auto;
+  height: 18px;
+  object-fit: contain;
+  transform-origin: center;
+  transition: filter 180ms ease, transform 180ms ease;
+  width: 23px;
+}
+
+.credit:hover {
+  background: rgba(61, 169, 127, 0.13);
+  opacity: 1;
+  transform: translateY(-2px);
+}
+
+.credit:hover .icon {
+  filter: brightness(0.78) saturate(1.25);
+  transform: rotate(-4deg) scale(1.08);
+}
+
+.credit:active {
+  background: rgba(61, 169, 127, 0.19);
+  transform: translateY(0) scale(0.98);
+}
+
+.credit:active .icon {
+  filter: brightness(0.72) saturate(1.28);
+  transform: rotate(-1deg) scale(0.96);
+}
+
+.credit:focus-visible {
+  outline: 2px solid #3da97f;
+  outline-offset: 3px;
+  opacity: 1;
+}
+
+@media (max-width: 800px) {
+  .credit {
+    min-height: 40px;
+    padding: 8px 10px;
+  }
+
+  .credit > .label {
+    font-size: 12px;
+  }
+
+  .icon {
+    height: 20px;
+    width: 25px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .credit,
+  .icon {
+    transition: none;
+  }
+
+  .credit:hover,
+  .credit:active,
+  .credit:hover .icon,
+  .credit:active .icon {
+    transform: none;
+  }
+}

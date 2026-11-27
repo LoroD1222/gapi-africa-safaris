@@ -1331,7 +1331,7 @@ footer {
   gap: 20px;
   left: 120px;
   position: absolute;
-  top: 40px;
+  top: 25px;
 }
 
 .footer__brand > img { height: 60px; object-fit: contain; width: 85px; }

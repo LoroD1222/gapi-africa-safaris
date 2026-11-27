@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { AccommodationSelector, FaqList, faqs, InteractionScript, QuoteForm } from "./Interactive";
+import WebsiteCredit from "./WebsiteCredit";
 import { accommodationStyles } from "./accommodation";
 
 const WHATSAPP_URL = "https://wa.me/255755002863";
@@ -526,7 +527,7 @@ function Footer() {
     <footer>
       <div className="footer__brand">
         <Image src="/images/gapi-logo.png" alt="GAPI Africa Safaris" width={85} height={60} />
-        <div><strong>GAPI Africa Safaris</strong><span>Arusha, Tanzania · 100% Tanzanian owned · TATO member</span></div>
+        <div><strong>GAPI Africa Safaris</strong><span>Arusha, Tanzania · 100% Tanzanian owned · TATO member</span><WebsiteCredit /></div>
       </div>
       <div className="footer__contacts">
         <a className="footer__button footer__button--primary" href={MAIN_SITE_URL} target="_blank" rel="noreferrer">Visit main GAPI website <span aria-hidden="true">↗</span></a>
