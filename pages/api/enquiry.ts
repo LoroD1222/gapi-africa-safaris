@@ -78,6 +78,9 @@ function parsePayload(body: unknown): { payload?: EnquiryPayload; error?: string
 
   if (!new Set<EnquirySource>(["homepage-quote", "itinerary"]).has(payload.source)) return { error: "Invalid enquiry source." };
   if (!payload.tripTitle || !payload.dates || !payload.name || !payload.email) return { error: "Please complete all required fields." };
+  if (source === "homepage-quote" && !/^\+[1-9]\d{6,14}$/.test((payload.phone ?? "").replace(/[ ().-]/g, ""))) {
+    return { error: "Enter a WhatsApp number with its international country code." };
+  }
   if (!emailPattern.test(payload.email)) return { error: "Please enter a valid email address." };
 
   const adults = Number(payload.adults);

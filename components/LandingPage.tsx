@@ -1,12 +1,12 @@
 import Image from "next/image";
 import { AccommodationSelector, FaqList, faqs, InteractionScript, QuoteForm } from "./Interactive";
+import SiteHeader from "./SiteHeader";
 import WebsiteCredit from "./WebsiteCredit";
 import { accommodationStyles } from "./accommodation";
 
 const WHATSAPP_URL = "https://wa.me/255755002863";
 const PHONE_URL = "tel:+255755002863";
 const EMAIL_URL = "mailto:info@gapiafricasafaris.com";
-const MAIN_SITE_URL = "https://gapiafricasafaris.com/";
 const IMAGE_BLUR = "data:image/gif;base64,R0lGODlhAQABAIAAAO3k1v///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 
 function Icon({ src, size = 18, className = "" }: { src: string; size?: number; className?: string }) {
@@ -77,23 +77,7 @@ function Hero() {
       <div className="hero__gradient" />
       <img className="hero__scrim" src="/icons/hero-1.svg" alt="" aria-hidden="true" />
 
-      <header className="hero__header">
-        <Image
-          className="hero__logo"
-          src="/images/gapi-logo.png"
-          alt="GAPI Africa Safaris"
-          width={110}
-          height={78}
-        />
-        <div className="hero__header-actions">
-          <a className="itineraries-nav-link" href="/itineraries">Our itineraries <span aria-hidden="true">↗</span></a>
-          <a className="contact-link contact-link--hero" href={WHATSAPP_URL} target="_blank" rel="noreferrer" aria-label="Chat with GAPI Africa Safaris on WhatsApp">
-            <Icon src="/icons/hero-4.svg" size={18} />
-            <span>WhatsApp +255 755 002 863</span>
-          </a>
-          <ButtonLink>Get My Free Quote</ButtonLink>
-        </div>
-      </header>
+      <SiteHeader page="offer" />
 
       <div className="hero__copy">
         <Eyebrow light>Serengeti Safari + Zanzibar Special Offer</Eyebrow>
@@ -237,8 +221,8 @@ const stories = [
     label: "Days 1–3",
     title: "Your Serengeti Safari",
     body: "Three days of game drives across the Serengeti’s vast open plains with your own experienced local guide — golden grasslands, rocky kopjes and the chance to see lions, elephants, giraffes and other iconic wildlife.",
-    image: "/images/experience-serengeti.jpg",
-    alt: "Two male lions resting on a rocky Serengeti kopje",
+    image: "/images/envato/serengeti-herd-landscape.webp",
+    alt: "Zebras and wildebeest grazing across the Serengeti plains",
     items: [
       "Experienced local safari guide",
       "Private Serengeti game drives",
@@ -250,8 +234,8 @@ const stories = [
     label: "Days 4–7",
     title: "Zanzibar Beach Escape",
     body: "After the excitement of the safari, slow right down. White sand, warm turquoise water and four easy days to swim, rest and explore the island your way.",
-    image: "/images/experience-zanzibar.jpg",
-    alt: "A Zanzibar resort beside the blue Indian Ocean",
+    image: "/images/envato/zanzibar-muyuni-landscape.webp",
+    alt: "A traditional wooden boat on Muyuni Beach, Zanzibar",
     items: ["Beautiful beaches", "Time to relax and explore", "Optional island activities", "An extra Zanzibar day included free"],
   },
 ];
@@ -292,15 +276,13 @@ function Stay() {
       <div className="section-heading stay__heading">
         <Eyebrow>Where you’ll stay</Eyebrow>
         <h2 id="stay-title">Stay Somewhere Special.</h2>
-        <p>From safari camps in the Serengeti to beautiful beachside accommodation in Zanzibar.</p>
+        <p>From safari camps in the Serengeti to beautiful beachside accommodation in Zanzibar. Photos illustrate each style of stay.</p>
       </div>
       <AccommodationSelector />
       <div className="stay__cards">
         <article className="stay-card">
           <div className="stay-card__image">
             <Image data-stay-image="serengeti" src={accommodationStyles.Premium.serengeti.image} alt={accommodationStyles.Premium.serengeti.imageAlt} fill unoptimized loading="lazy" placeholder="blur" blurDataURL={IMAGE_BLUR} sizes="(max-width: 800px) 100vw, 588px" />
-            <span>Example photo</span>
-            <a className="stay-card__credit" data-stay-credit="serengeti" href="/image-credits.html" target="_blank" rel="noreferrer" aria-label="Safari example photo credits (opens in a new tab)" hidden>Photo credit</a>
           </div>
           <Eyebrow>Days 1–3 · Serengeti</Eyebrow>
           <h3 data-stay-title="serengeti">{accommodationStyles.Premium.serengeti.title}</h3>
@@ -309,8 +291,6 @@ function Stay() {
         <article className="stay-card">
           <div className="stay-card__image">
             <Image data-stay-image="zanzibar" src={accommodationStyles.Premium.zanzibar.image} alt={accommodationStyles.Premium.zanzibar.imageAlt} fill unoptimized loading="lazy" placeholder="blur" blurDataURL={IMAGE_BLUR} sizes="(max-width: 800px) 100vw, 588px" />
-            <span>Example photo</span>
-            <a className="stay-card__credit" data-stay-credit="zanzibar" href="/image-credits.html" target="_blank" rel="noreferrer" aria-label="Zanzibar example photo credits (opens in a new tab)" hidden>Photo credit</a>
           </div>
           <Eyebrow>Days 4–7 · Zanzibar</Eyebrow>
           <h3 data-stay-title="zanzibar">{accommodationStyles.Premium.zanzibar.title}</h3>
@@ -527,10 +507,9 @@ function Footer() {
     <footer>
       <div className="footer__brand">
         <Image src="/images/gapi-logo.png" alt="GAPI Africa Safaris" width={85} height={60} />
-        <div><strong>GAPI Africa Safaris</strong><span>Arusha, Tanzania · 100% Tanzanian owned · TATO member</span><WebsiteCredit /></div>
+        <div><strong>GAPI Africa Safaris</strong><span>Arusha, Tanzania · 100% Tanzanian owned · TATO member</span><WebsiteCredit /><a className="footer__image-credits" href="/image-credits.html">Image credits</a></div>
       </div>
       <div className="footer__contacts">
-        <a className="footer__button footer__button--primary" href={MAIN_SITE_URL} target="_blank" rel="noreferrer">Visit main GAPI website <span aria-hidden="true">↗</span></a>
         <a className="footer__button" href={PHONE_URL}><Icon src="/icons/footer-1.svg" size={16} />+255 755 002 863</a>
         <a className="footer__button" href={EMAIL_URL}><Icon src="/icons/footer-2.svg" size={16} />info@gapiafricasafaris.com</a>
       </div>

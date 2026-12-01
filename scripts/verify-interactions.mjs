@@ -71,18 +71,24 @@ async function assertStyleImages(page, style) {
       const image = document.querySelector(`[data-stay-image="${place}"]`);
       return image?.complete && image.naturalWidth > 0 && new URL(image.currentSrc).pathname === src;
     }, { place, src: expected.src });
-    const credit = page.locator(`[data-stay-credit="${place}"]`);
-    const creditExpected = place === "serengeti" && style !== "Premium";
-    assert.equal(await credit.isVisible(), creditExpected, `${style} ${place}: photo credit visibility`);
-    if (creditExpected) {
-      assert.equal(await credit.getAttribute("href"), `/image-credits.html#${style.toLowerCase()}-safari`);
-    }
+
   }
 }
 
 async function assertNoOverflow(page, width, stage) {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   assert.ok(overflow <= 0, `${width}px ${stage}: horizontal overflow is ${overflow}px`);
+}
+
+async function assertQuoteControlsFit(form, width) {
+  const clipped = await form.evaluate(element => {
+    const date = element.querySelector('input[name="dates"]').getBoundingClientRect();
+    return [...element.querySelectorAll(".choice-group--form .choice")].filter(choice => {
+      const bounds = choice.getBoundingClientRect();
+      return bounds.left < date.left - 1 || bounds.right > date.right + 1 || choice.scrollWidth > choice.clientWidth + 1;
+    }).map(choice => choice.innerText.trim());
+  });
+  assert.deepEqual(clipped, [], `${width}px: quote choices should fit the form's content width`);
 }
 
 function expectedMessage(details) {
@@ -148,7 +154,7 @@ async function runAtWidth(width) {
     const next = form.getByRole("button", { name: "Next: Contact details" });
     const submit = form.getByRole("button", { name: "Send My Request" });
     const details = {
-      dates: "October 2027",
+      dates: "2027-10-01",
       adults: "3",
       children: "1",
       accommodation: "Comfort",
@@ -212,6 +218,7 @@ async function runAtWidth(width) {
 
     await page.getByRole("link", { name: "Ask About Kilimanjaro" }).click();
     assert.equal(new URL(page.url()).hash, "#quote");
+    await assertQuoteControlsFit(form, width);
     assert.equal(await radio(form, "kilimanjaro", "Yes").isChecked(), true);
     await assertStyle(page, "Comfort");
 
@@ -237,7 +244,19 @@ async function runAtWidth(width) {
     assert.equal(await done.isVisible(), false, "Invalid email should prevent preparing the request");
     assert.equal(await form.locator('input[name="email"]').evaluate((element) => element.validity.typeMismatch), true);
     await form.locator('input[name="email"]').fill(details.email);
-    await form.locator('input[name="phone"]').fill(details.phone);
+    const phone = form.locator('input[name="phone"]');
+    await submit.click();
+    assert.equal(await phone.evaluate((element) => element.validity.valueMissing), true);
+    await form.locator("[data-whatsapp-country]").selectOption("+44");
+    assert.equal(await phone.inputValue(), "+44");
+    await form.locator("[data-whatsapp-country]").selectOption("+255");
+    assert.equal(await phone.inputValue(), "+255");
+    await form.locator("[data-whatsapp-country]").selectOption("+44");
+    await phone.fill("+447700900123");
+    await form.locator("[data-whatsapp-country]").selectOption("+255");
+    assert.equal(await phone.inputValue(), "+255 7700900123");
+    await phone.fill(details.phone);
+    assert.equal(await form.locator("[data-whatsapp-country]").inputValue(), "+44");
     await form.locator('textarea[name="message"]').fill(details.message);
 
     await form.getByRole("button", { name: "Back", exact: true }).click();
@@ -279,12 +298,12 @@ async function runAtWidth(width) {
     for (const name of ["dates", "adults", "children", "name", "email", "phone"]) {
       assert.equal(await form.locator(`input[name="${name}"]`).inputValue(), details[name]);
     }
-    details.dates = "February 2028";
+    details.dates = "2028-02-01";
     details.adults = "4";
     details.children = "0";
     details.accommodation = "Luxury";
     details.kilimanjaro = "No";
-    details.phone = "";
+    details.phone = "+255 755 002 800";
     details.message = "";
     await form.locator('input[name="dates"]').fill(details.dates);
     await form.locator('input[name="adults"]').fill(details.adults);
@@ -336,7 +355,7 @@ async function runAtWidth(width) {
 }
 
 try {
-  for (const width of [1440, 375, 320]) await runAtWidth(width);
+  for (const width of [1440, 894, 375, 320]) await runAtWidth(width);
   await fs.writeFile(`${outputDirectory}/summary.json`, JSON.stringify({ base, results }, null, 2));
   console.log(`Interaction regression checks passed at ${results.map(({ width }) => width).join(", ")}px.`);
 } finally {

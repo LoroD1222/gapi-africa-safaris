@@ -53,8 +53,8 @@ export function QuoteForm() {
 
         <fieldset className="quote-form__step" data-quote-step="1">
           <label className="field">
-            <span>Preferred travel month or approximate dates<span className="sr-only"> (required)</span></span>
-            <input name="dates" placeholder="e.g. July 2027, or 12–19 July" maxLength={120} required />
+            <span>Preferred travel start date<span className="sr-only"> (required)</span></span>
+            <input name="dates" type="date" required />
           </label>
           <div className="field-row">
             <label className="field"><span>Number of adults<span className="sr-only"> (required)</span></span><input name="adults" type="number" min="1" defaultValue="2" required /></label>
@@ -81,7 +81,28 @@ export function QuoteForm() {
           <p className="quote-form__summary" data-quote-summary aria-live="polite" />
           <label className="field"><span>Full name<span className="sr-only"> (required)</span></span><input name="name" autoComplete="name" placeholder="Your full name" maxLength={100} required /></label>
           <label className="field"><span>Email address<span className="sr-only"> (required)</span></span><input name="email" type="email" autoComplete="email" placeholder="you@example.com" maxLength={254} required /></label>
-          <label className="field"><span>WhatsApp number (optional)</span><input name="phone" type="tel" autoComplete="tel" placeholder="Include your country code" maxLength={40} /></label>
+          <div className="field-row">
+            <label className="field">
+              <span>WhatsApp country or region</span>
+              <select data-whatsapp-country defaultValue="">
+                <option value="">Enter any country code</option>
+                <option value="+61">Australia (+61)</option>
+                <option value="+1">Canada / United States (+1)</option>
+                <option value="+33">France (+33)</option>
+                <option value="+49">Germany (+49)</option>
+                <option value="+91">India (+91)</option>
+                <option value="+254">Kenya (+254)</option>
+                <option value="+31">Netherlands (+31)</option>
+                <option value="+27">South Africa (+27)</option>
+                <option value="+255">Tanzania (+255)</option>
+                <option value="+44">United Kingdom (+44)</option>
+              </select>
+            </label>
+            <label className="field">
+              <span>WhatsApp number</span>
+              <input name="phone" type="tel" autoComplete="tel" placeholder="+255 755 002 863" maxLength={40} required />
+            </label>
+          </div>
           <label className="field"><span>Anything else we should know? (optional)</span><textarea name="message" rows={3} placeholder="Your ideas, interests, or questions" maxLength={1200} /></label>
           <label className="form-honeypot" aria-hidden="true">Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
           <div className="quote-form__actions">
@@ -123,7 +144,7 @@ export function FaqList() {
           <article className={`faq-item${expanded ? " is-open" : ""}`} key={question}>
             <button type="button" aria-expanded={expanded} aria-controls={`faq-answer-${index}`}>
               <span>{question}</span>
-              <span className="faq-item__toggle"><Icon src={expanded ? "/icons/faq-2.svg" : "/icons/faq-1.svg"} size={16} /></span>
+              <span className="faq-item__toggle" aria-hidden="true" />
             </button>
             <p id={`faq-answer-${index}`} hidden={!expanded}>{answer}</p>
           </article>
@@ -144,13 +165,11 @@ const interactionCode = String.raw`
   document.querySelectorAll('.faq-item').forEach((item) => {
     const button = item.querySelector('button');
     const answer = item.querySelector('p');
-    const icon = item.querySelector('.faq-item__toggle img');
     button?.addEventListener('click', () => {
       const expanded = button.getAttribute('aria-expanded') === 'true';
       button.setAttribute('aria-expanded', String(!expanded));
       item.classList.toggle('is-open', !expanded);
       if (answer) answer.hidden = expanded;
-      if (icon) icon.src = expanded ? '/icons/faq-1.svg' : '/icons/faq-2.svg';
     });
   });
 
@@ -243,9 +262,6 @@ const interactionCode = String.raw`
       image.removeAttribute('srcset');
       image.src = style[place].image;
       image.alt = style[place].imageAlt;
-      const credit = document.querySelector('[data-stay-credit="' + place + '"]');
-      credit.hidden = !style[place].imageCredit;
-      if (style[place].imageCredit) credit.href = style[place].imageCredit;
     });
     if (announce && stayStatus) stayStatus.textContent = style.summary;
     updateSummary();
@@ -257,11 +273,37 @@ const interactionCode = String.raw`
       if (input.checked) setAccommodation(input.value);
     });
   });
+  const country = form.querySelector('[data-whatsapp-country]');
+  const phone = form.elements.namedItem('phone');
+  const codes = [...country.options].map(option => option.value).filter(Boolean);
+  const callingCode = value => codes.find(code => value.startsWith(code)) || '';
+  country.addEventListener('change', () => {
+    const code = country.value;
+    if (!code) { phone.focus(); return; }
+    const value = phone.value.trim();
+    const oldCode = callingCode(value);
+    // For an unlisted international number, let the visitor replace the
+    // country code directly without discarding the number they have entered.
+    if (value.startsWith('+') && !oldCode) {
+      country.value = '';
+      phone.focus();
+      return;
+    }
+    const number = value.slice(oldCode.length).trim();
+    phone.value = code + (number ? ' ' + number : '');
+    phone.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+
   form.addEventListener('change', updateSummary);
   form.addEventListener('input', (event) => {
     const input = event.target;
     if (input instanceof HTMLInputElement && input.required && input.type === 'text') {
       input.setCustomValidity(input.value && !input.value.trim() ? 'Please enter a value, not just spaces.' : '');
+    }
+    if (input === phone) {
+      const value = phone.value.trim().replace(/[ ().-]/g, '');
+      country.value = callingCode(phone.value.trim());
+      phone.setCustomValidity(phone.value && !/^\+[1-9]\d{6,14}$/.test(value) ? 'Enter a WhatsApp number with its international country code.' : '');
     }
     status.textContent = '';
   });

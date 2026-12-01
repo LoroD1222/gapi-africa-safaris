@@ -3,6 +3,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
+  ArrowRight,
   ArrowUpRight,
   BedDouble,
   Check,
@@ -21,17 +22,16 @@ import { getItineraryRouteStops } from "@/content/itinerary-route-stops";
 import { accommodationStyles } from "./accommodation";
 import ItineraryEnquiry from "./ItineraryEnquiry";
 import ItineraryRouteMap from "./ItineraryRouteMap";
+import SiteHeader from "./SiteHeader";
 import WebsiteCredit from "./WebsiteCredit";
 import s from "./ItineraryPages.module.css";
 
 const origin = (process.env.NEXT_PUBLIC_SITE_URL || "https://gapiafricasafaris.com").replace(/\/$/, "");
-const mainSiteUrl = "https://gapiafricasafaris.com/";
-const allItinerariesUrl = "https://gapiafricasafaris.com/all-itineraries/";
 const whatsapp = (title?: string) => `https://wa.me/255755002863?text=${encodeURIComponent(title ? `Hello GAPI Africa Safaris, I would like to know more about ${title}.` : "Hello GAPI Africa Safaris, please help me plan a Tanzania trip.")}`;
 
 export function TripMetadata({ title, description, path, image, schema }: { title: string; description: string; path: string; image: string; schema?: object }) {
   return <Head>
-    <title>{title} | GAPI Africa Safaris</title>
+    <title>{`${title} | GAPI Africa Safaris`}</title>
     <meta name="description" content={description} />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href={`${origin}${path}`} />
@@ -52,18 +52,15 @@ export function TripMetadata({ title, description, path, image, schema }: { titl
   </Head>;
 }
 
-export function TripShell({ children }: { children: ReactNode }) {
+export function TripShell({ children, directory }: { children: ReactNode; directory?: boolean }) {
   return <div className={s.site}>
     <a className="skip-link" href="#main-content">Skip to content</a>
-    <header className={`${s.header} ${s.shell}`}>
-      <a className={s.brand} href="/" aria-label="GAPI Africa Safaris home"><Image src="/images/gapi-logo.png" alt="GAPI Africa Safaris" width={92} height={65} /></a>
-      <nav aria-label="Main navigation"><a href="/">Safari + beach offer</a><a href="/itineraries" className={s.currentNav}>Our itineraries</a><a className={s.mainSiteLink} href={mainSiteUrl} target="_blank" rel="noreferrer">Main GAPI website <span aria-hidden="true">↗</span></a><a className={s.headerContact} href={whatsapp()} target="_blank" rel="noreferrer">Talk to a local expert <span aria-hidden="true">↗</span></a></nav>
-    </header>
+    <SiteHeader page={directory ? "itineraries" : undefined} />
     <main id="main-content" tabIndex={-1}>{children}</main>
     <footer className={s.footer}>
       <div className={s.shell}>
         <div><Image src="/images/gapi-logo.png" alt="GAPI Africa Safaris" width={85} height={60} /><h2>Your Tanzania. Your way.</h2><p>Locally planned journeys, from the mountain to the ocean.</p></div>
-        <nav aria-label="Footer navigation"><a href={mainSiteUrl} target="_blank" rel="noreferrer">Visit main GAPI website ↗</a><a href="/itineraries">Explore all itineraries</a><a href="/">Serengeti + Zanzibar offer</a><a href="tel:+255755002863">+255 755 002 863</a><a href="mailto:info@gapiafricasafaris.com">info@gapiafricasafaris.com</a></nav>
+        <nav aria-label="Footer navigation"><a href="/itineraries">Explore all itineraries</a><a href="/">Serengeti + Zanzibar offer</a><a href="tel:+255755002863">+255 755 002 863</a><a href="mailto:info@gapiafricasafaris.com">info@gapiafricasafaris.com</a></nav>
       </div>
       <div className={`${s.shell} ${s.footerBottom}`}><span>GAPI Africa Safaris · Arusha, Tanzania</span><span>Every journey starts with a conversation.</span><WebsiteCredit /></div>
     </footer>
@@ -74,9 +71,12 @@ function Eyebrow({ children }: { children: ReactNode }) { return <p className={s
 function Arrow() { return <ArrowUpRight aria-hidden="true" />; }
 
 export function TripCard({ trip }: { trip: Itinerary }) {
+  const photo = trip.slug === "serengeti-zanzibar-seven-days"
+    ? "/images/envato/serengeti-herd-landscape.webp"
+    : trip.hero.src;
   return <article className={s.card} data-trip-card data-category={trip.category}>
-    <a href={`/itineraries/${trip.slug}`} className={s.cardImage} tabIndex={-1} aria-hidden="true"><Image src={trip.hero.src} alt="" fill sizes="(max-width: 650px) 100vw, (max-width: 1000px) 50vw, 33vw" /><span>{trip.category === "Combo" ? "Safari + beach" : trip.category}</span></a>
-    <div className={s.cardCopy}><p className={s.cardMeta}>{trip.duration === 1 ? "Full-day adventure" : `${trip.duration} days of discovery`}<span>Tanzania</span></p><h3><a href={`/itineraries/${trip.slug}`}>{trip.shortTitle}</a></h3><p>{trip.summary}</p><div className={s.cardBottom}><span>Tailor-made · Quote on request</span><a href={`/itineraries/${trip.slug}`} aria-label={`View ${trip.shortTitle}`}>View itinerary <Arrow /></a></div></div>
+    <a href={`/itineraries/${trip.slug}`} className={s.cardImage} tabIndex={-1} aria-hidden="true"><Image src={photo} alt="" fill sizes="(max-width: 650px) 100vw, (max-width: 1000px) 50vw, 33vw" /><span>{trip.category === "Combo" ? "Safari + beach" : trip.category}</span></a>
+    <div className={s.cardCopy}><p className={s.cardMeta}>{trip.duration === 1 ? "Full-day adventure" : `${trip.duration} days of discovery`}<span>Tanzania</span></p><h3><a href={`/itineraries/${trip.slug}`}>{trip.shortTitle}</a></h3><p>{trip.summary}</p><div className={s.cardBottom}><span>Tailor-made · Quote on request</span><a href={`/itineraries/${trip.slug}`} className={s.primary} aria-label={`View ${trip.shortTitle}`}>View itinerary <ArrowRight aria-hidden="true" /></a></div></div>
   </article>;
 }
 
@@ -85,11 +85,11 @@ export function ItineraryDirectory({ trips }: { trips: Itinerary[] }) {
   const [query, setQuery] = useState("");
   const categories = ["All journeys", "Kilimanjaro", "Safari", "Day trip", "Zanzibar", "Combo"];
   const filtered = trips.filter(trip => (category === "All journeys" || trip.category === category) && `${trip.title} ${trip.summary} ${trip.region} ${trip.route.join(" ")}`.toLowerCase().includes(query.trim().toLowerCase()));
-  return <TripShell>
-    <TripMetadata title="Tanzania Safari, Kilimanjaro & Zanzibar Itineraries" description="Explore six GAPI journeys: Kilimanjaro, a northern Tanzania safari, a day hike, Zanzibar, and two safari-and-beach combinations. Plan a trip around you." path="/itineraries" image="/images/itineraries/safari.webp" schema={{ "@context": "https://schema.org", "@type": "ItemList", itemListElement: trips.map((trip, index) => ({ "@type": "ListItem", position: index + 1, name: trip.title, url: `${origin}/itineraries/${trip.slug}` })) }} />
+  return <TripShell directory>
+    <TripMetadata title="Tanzania Safari, Kilimanjaro & Zanzibar Itineraries" description="Explore six GAPI journeys: Kilimanjaro, a northern Tanzania safari, a day hike, Zanzibar, and two safari-and-beach combinations. Plan a trip around you." path="/itineraries" image="/images/envato/zanzibar-stone-town-dhow.webp" schema={{ "@context": "https://schema.org", "@type": "ItemList", itemListElement: trips.map((trip, index) => ({ "@type": "ListItem", position: index + 1, name: trip.title, url: `${origin}/itineraries/${trip.slug}` })) }} />
     <section className={`${s.directoryHero} ${s.shell}`}>
       <div><Eyebrow>Journeys by GAPI</Eyebrow><h1>Find your kind<br />of Tanzania.</h1><p>Wild plains. Mountain trails. Barefoot island days. Start with a journey you love, and we’ll make it yours.</p><a className={s.primary} href="#journeys">Explore our itineraries <span aria-hidden="true">↓</span></a></div>
-      <div className={s.directoryPhoto}><Image src="/images/itineraries/safari.webp" alt="A male lion resting on the Tanzanian savannah" fill priority sizes="(max-width: 800px) 100vw, 52vw" /><div><small>From the savannah to the sea</small><strong>One country.<br />So many ways to explore.</strong></div></div>
+      <div className={s.directoryPhoto}><Image src="/images/envato/zanzibar-stone-town-dhow.webp" alt="A traditional dhow sailing off Stone Town, Zanzibar" fill priority sizes="(max-width: 800px) 100vw, 52vw" /><div><small>From the savannah to the sea</small><strong>One country.<br />So many ways to explore.</strong></div></div>
     </section>
     <section className={`${s.directory} ${s.shell}`} id="journeys" aria-labelledby="journeys-title">
       <div className={s.sectionHeading}><div><Eyebrow>A little inspiration</Eyebrow><h2 id="journeys-title">Where will your story begin?</h2></div><p>Six starting points. A trip that’s entirely yours.</p></div>
@@ -97,7 +97,13 @@ export function ItineraryDirectory({ trips }: { trips: Itinerary[] }) {
       <p className={s.results} role="status">{filtered.length} {filtered.length === 1 ? "journey" : "journeys"} to inspire you</p>
       <div className={s.cardGrid}>{filtered.map(trip => <TripCard key={trip.slug} trip={trip} />)}</div>
       {!filtered.length && <div className={s.empty}><h3>No journeys found</h3><p>Try another place or explore all our itineraries.</p><button className={s.primary} onClick={() => { setCategory("All journeys"); setQuery(""); }}>Show all journeys</button></div>}
-      <aside className={s.directoryCta} aria-labelledby="more-gapi-itineraries"><div><Eyebrow>More GAPI journeys</Eyebrow><h2 id="more-gapi-itineraries">Looking for even more itineraries?</h2><p>Visit the main GAPI Africa Safaris website to explore the complete collection of safaris, Kilimanjaro climbs, island escapes and private journeys.</p></div><div className={s.directoryCtaActions}><a href={allItinerariesUrl} className={s.primary} target="_blank" rel="noreferrer">Explore more itineraries <span aria-hidden="true">↗</span></a><a href={whatsapp()} className={s.textLink} target="_blank" rel="noreferrer">Ask our local team <span aria-hidden="true">↗</span></a></div></aside>
+      <aside className={s.directoryCta} aria-labelledby="contact-gapi">
+        <div><h2 id="contact-gapi">Contact GAPI Africa Safaris</h2><p>Tell our local team where you’d like to go and we’ll help plan your trip.</p></div>
+        <div className={s.directoryCtaActions}>
+          <a href={whatsapp()} className={s.primary} target="_blank" rel="noreferrer">Contact us on WhatsApp <Arrow /></a>
+          <a href="mailto:info@gapiafricasafaris.com" className={s.textLink}>Email our team</a>
+        </div>
+      </aside>
     </section>
   </TripShell>;
 }
@@ -296,11 +302,10 @@ function AccommodationOptions({ dayNumber, stays }: { dayNumber: number; stays: 
             <span className={s.lodgeName}>{stay.property}</span>
           </button>;
         })}
-        <small>Property availability and the final room category are confirmed in your trip proposal.</small>
+        <small>Photos illustrate each style of stay. Your trip proposal confirms the property and room category.</small>
       </div>
       <figure className={s.lodgeGallery} aria-live="polite" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocusCapture={() => setPaused(true)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false); }}>
         <Image key={`${selectedIndex}-${slideIndex}-${slide.src}`} src={slide.src} alt={slide.alt} width={900} height={600} />
-        <span className={s.accommodationExample}>Example style</span>
         <span className={`${s.accommodationTier} ${selected.tier === "Luxury" ? s.accommodationTierLuxury : selected.tier === "Budget" ? s.accommodationTierBudget : s.accommodationTierMidrange}`}>{selected.tier}</span>
         <div className={s.lodgeArrows}>
           <button type="button" aria-label={`Previous ${selected.tier.toLowerCase()} accommodation image`} onClick={() => move(-1)}><ChevronLeft aria-hidden="true" /></button>
@@ -333,7 +338,7 @@ function DayByDay({ trip }: { trip: Itinerary }) {
   return <section className={`${s.daySection} ${s.shell}`} id="itinerary" aria-labelledby="itinerary-title">
     <aside className={s.routeAside} aria-label="Your trip route"><div className={s.routeSticky}>
       <div className={s.routeCard}>{routeStops.length > 0 && <ItineraryRouteMap stops={routeStops} selectedIndex={selected} onSelect={setSelected} />}<div className={s.routeBody}><Eyebrow>Your journey, day by day</Eyebrow><ol>{routeStops.map((stop, index) => <li key={`${stop.name}-${index}`}><button type="button" aria-pressed={selected === index} onClick={() => selectDay(stop.dayNumber - 1)}><span>{String(index + 1).padStart(2, "0")}</span><strong>{stop.name}</strong><small>{stop.label}</small></button></li>)}</ol>{activeStop && <div className={s.routeDetail} aria-live="polite"><strong>{activeStop.name}</strong><p>{activeStop.description}</p><button type="button" onClick={() => selectDay(activeStop.dayNumber - 1)}>Open day {activeStop.dayNumber} <Arrow /></button></div>}</div></div>
-      <div className={s.planCard}><div className={s.planCardCopy}><Eyebrow>Plan your trip</Eyebrow><h3>A local team.<br />A journey that’s yours.</h3><p>Share your dates and ideas with our Arusha team. We’ll help shape the details.</p></div><div className={s.planCardActions}><a href="#enquire" className={s.primary}>Request a quote <Arrow /></a><a className={s.textLink} href={whatsapp(trip.title)} target="_blank" rel="noreferrer">Ask a question</a></div></div>
+      <div className={s.planCard}><div className={s.planCardCopy}><Eyebrow>Plan your trip</Eyebrow><h3>A local team.<br />A journey that’s yours.</h3><p>Share your dates and ideas with our Arusha team. We’ll help shape the details.</p></div><div className={s.planCardActions}><a href="#enquire" className={s.primary}>Request a quote <ArrowRight aria-hidden="true" /></a><a className={s.textLink} href={whatsapp(trip.title)} target="_blank" rel="noreferrer">Ask a question</a></div></div>
     </div></aside>
     <div className={s.days}><div className={s.daysHeading}><div><Eyebrow>Daily plan</Eyebrow><h2 id="itinerary-title">Itinerary</h2></div><button type="button" className={s.outlineButton} aria-expanded={allOpen} onClick={() => setOpenDays(allOpen ? new Set() : new Set(trip.days.map((_, index) => index)))}>{allOpen ? "Collapse all days" : "Show all days"}</button></div>
       {trip.days.map((day, index) => {
@@ -344,7 +349,7 @@ function DayByDay({ trip }: { trip: Itinerary }) {
         </div></details>;
       })}
       {trip.note && <p className={s.itineraryNote}>{trip.note}</p>}
-      <button type="button" className={`${s.textLink} ${s.printButton}`} onClick={() => { setOpenDays(new Set(trip.days.map((_, index) => index))); window.setTimeout(() => window.print(), 100); }}>Print or save this itinerary as PDF <Arrow /></button>
+      <button type="button" className={s.printButton} onClick={() => { setOpenDays(new Set(trip.days.map((_, index) => index))); window.setTimeout(() => window.print(), 100); }}>Print or save this itinerary as PDF <Arrow /></button>
     </div>
   </section>;
 }
@@ -353,9 +358,9 @@ export function ItineraryDetail({ trip, related }: { trip: Itinerary; related: I
   const path = `/itineraries/${trip.slug}`;
   return <TripShell>
     <TripMetadata title={trip.title} description={trip.summary} path={path} image={trip.hero.src} schema={{ "@context": "https://schema.org", "@graph": [{ "@type": "TouristTrip", name: trip.title, description: trip.summary, url: `${origin}${path}`, image: `${origin}${trip.hero.src}`, touristType: trip.category, itinerary: { "@type": "ItemList", itemListElement: trip.days.map((day, index) => ({ "@type": "ListItem", position: index + 1, name: day.title })) }, provider: { "@type": "TravelAgency", name: "GAPI Africa Safaris", url: origin, telephone: "+255755002863" } }, { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Home", item: origin }, { "@type": "ListItem", position: 2, name: "Itineraries", item: `${origin}/itineraries` }, { "@type": "ListItem", position: 3, name: trip.title, item: `${origin}${path}` }] }] }} />
-    <section className={`${s.hero} ${s.shell}`}><Image src={trip.hero.src} alt={trip.hero.alt} fill priority sizes="(max-width: 650px) 1100px, 100vw" /><div className={s.heroShade} /><div className={s.heroCopy}><nav className={s.breadcrumb} aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/itineraries">Itineraries</a><span>/</span><span>{trip.category}</span></nav><Eyebrow>{trip.duration === 1 ? "One extraordinary day" : `${trip.duration} days of discovery`} · {trip.category === "Combo" ? "Safari & beach" : trip.category}</Eyebrow><h1>{trip.shortTitle}</h1><p>{trip.summary}</p><div className={s.heroActions}><a className={s.lightButton} href="#enquire">Get a free quote <Arrow /></a><a href={whatsapp(trip.title)} target="_blank" rel="noreferrer">Chat with GAPI <Arrow /></a></div></div><aside className={s.heroQuote}><small>Your journey, personalized</small><strong>Quote on request</strong><p>Your dates, group size and preferred travel style shape the final price.</p><hr /><div><span aria-hidden="true">✧</span><p><b>Planned by our local team</b><br />Based in Arusha, Tanzania</p></div></aside></section>
+    <section className={`${s.hero} ${s.shell}`}><Image src={trip.hero.src} alt={trip.hero.alt} fill priority sizes="(max-width: 650px) 1100px, 100vw" /><div className={s.heroShade} /><div className={s.heroCopy}><nav className={s.breadcrumb} aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/itineraries">Itineraries</a><span>/</span><span>{trip.category}</span></nav><Eyebrow>{trip.duration === 1 ? "One extraordinary day" : `${trip.duration} days of discovery`} · {trip.category === "Combo" ? "Safari & beach" : trip.category}</Eyebrow><h1>{trip.shortTitle}</h1><p>{trip.summary}</p><div className={s.heroActions}><a className={s.primary} href="#enquire">Get a free quote <ArrowRight aria-hidden="true" /></a><a className={s.lightButton} href={whatsapp(trip.title)} target="_blank" rel="noreferrer">Chat with GAPI <Arrow /></a></div></div><aside className={s.heroQuote}><small>Your journey, personalized</small><strong>Quote on request</strong><p>Your dates, group size and preferred travel style shape the final price.</p><hr /><div><span aria-hidden="true">✧</span><p><b>Planned by our local team</b><br />Based in Arusha, Tanzania</p></div></aside></section>
     <section className={`${s.facts} ${s.shell}`} aria-label="Trip at a glance">{[["01", "Duration", trip.duration === 1 ? "Full day" : `${trip.duration} days`], ["02", "Experience", trip.category === "Combo" ? "Safari + beach" : trip.category], ["03", "Explore", trip.region], ["04", "Your route", `${trip.route.length} highlights`], ["05", "Planning", "Tailored to you"]].map(([number, label, value]) => <div key={label}><span aria-hidden="true">{number}</span><div><small>{label}</small><strong>{value}</strong></div></div>)}</section>
-    <nav className={s.sectionNav} aria-label="Trip sections"><div className={s.shell}><div><a href="#overview">Overview</a><a href="#itinerary">Itinerary</a><a href="#included">What’s included</a><a href="#enquire">Price & quote</a><a href="#trip-faq">FAQ</a></div><a className={s.primary} href="#enquire">Plan this trip <Arrow /></a></div></nav>
+    <nav className={s.sectionNav} aria-label="Trip sections"><div className={s.shell}><div><a href="#overview">Overview</a><a href="#itinerary">Itinerary</a><a href="#included">What’s included</a><a href="#enquire">Price & quote</a><a href="#trip-faq">FAQ</a></div><a className={s.primary} href="#enquire">Plan this trip <ArrowRight aria-hidden="true" /></a></div></nav>
     <section className={`${s.overview} ${s.shell}`} id="overview"><div><Eyebrow>The journey</Eyebrow><h2>A little closer to<br />extraordinary.</h2><p>{trip.description}</p><h3>The highlights</h3><ul className={s.highlights}>{trip.highlights.map(item => <li key={item}><span aria-hidden="true">✓</span>{item}</li>)}</ul><div className={s.routeLine}><small>Your route</small><p>{trip.route.join(" → ")}</p></div></div><PhotoGallery key={trip.slug} images={trip.gallery.length ? trip.gallery : [trip.hero]} /></section>
     <DayByDay key={trip.slug} trip={trip} />
     <section className={`${s.inclusions} ${s.shell}`} id="included"><Eyebrow>Clear from the start</Eyebrow><h2>Know what to expect.</h2><p>Here’s the starting point. Your personalized quote sets out the final inclusions and exclusions.</p><div>{[{ title: "Part of the experience", items: trip.included, icon: <Check /> }, { title: "Confirmed in your quote", items: trip.confirmed, icon: <Clock3 /> }, { title: "Not included", items: trip.excluded, icon: <X /> }].map((group, index) => <article key={group.title} className={index === 0 ? s.includedPrimary : undefined}><h3><span aria-hidden="true">{group.icon}</span>{group.title}</h3><ul>{group.items.map(item => <li key={item}>{item}</li>)}</ul></article>)}</div></section>

@@ -9,20 +9,15 @@
 }
 
 .eyebrow {
-  margin: 0 0 8px;
-  color: #98451f;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .14em;
-  line-height: 1.5;
-  text-transform: uppercase;
+  composes: eyebrow from global;
+  margin-bottom: 8px;
 }
 
 .heading {
   margin: 0;
   color: #2a2119;
-  font-family: var(--font-display), Georgia, serif;
-  font-size: clamp(25px, 2.4vw, 32px);
+  font-family: var(--font-display), serif;
+  font-size: clamp(28px, 3vw, 36px);
   font-weight: 500;
   line-height: 1.2;
 }
@@ -30,8 +25,8 @@
 .intro {
   margin: 12px 0 24px;
   color: #6e6255;
-  font-size: 14px;
-  line-height: 1.65;
+  font-size: 16px;
+  line-height: 1.6;
 }
 
 .fields {
@@ -57,7 +52,7 @@
 .field textarea {
   width: 100%;
   min-width: 0;
-  min-height: 48px;
+  min-height: 52px;
   padding: 11px 12px;
   border: 1px solid #d9cdbb;
   border-radius: 6px;
@@ -104,7 +99,7 @@
 
 .choices {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr));
   gap: 7px;
 }
 
@@ -120,8 +115,9 @@
   border-radius: 6px;
   background: #fff;
   color: #2a2119;
-  font-size: 12px;
-  line-height: 1.5;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
   cursor: pointer;
 }
 
@@ -165,46 +161,23 @@
   margin: 16px 0 10px;
 }
 
-.primary,
-.secondary {
-  display: flex;
-  width: 100%;
-  min-width: 0;
-  min-height: 50px;
-  align-items: center;
-  justify-content: center;
-  padding: 12px 16px;
-  border: 1px solid #b65a2b;
-  border-radius: 6px;
-  background: #b65a2b;
-  color: #fff;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.5;
-  text-align: center;
-  text-decoration: none;
-  cursor: pointer;
+.primary {
+  composes: button button--primary from global;
 }
 
-.primary:hover {
-  border-color: #98451f;
-  background: #98451f;
+.secondary {
+  composes: button button--dark from global;
+}
+
+.primary,
+.secondary {
+  width: 100%;
+  white-space: normal;
 }
 
 .primary:disabled {
   cursor: wait;
   opacity: .68;
-}
-
-.secondary {
-  border-color: #d9cdbb;
-  background: #fffefa;
-  color: #2a2119;
-}
-
-.secondary:hover {
-  background: #ede4d6;
 }
 
 .finePrint {
