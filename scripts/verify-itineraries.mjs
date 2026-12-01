@@ -128,7 +128,16 @@ try {
       }
       await page.getByRole("button", { name: "Collapse all days", exact: true }).click();
       assert.equal(await page.locator("[data-itinerary-day][open]").count(), 0);
-      await routePanel.locator("ol button").last().click();
+      const lastStop = routePanel.locator("ol button").last();
+      await lastStop.scrollIntoViewIfNeeded();
+      const routeScrollY = await page.evaluate(() => window.scrollY);
+      await lastStop.click();
+      assert.equal(await lastStop.getAttribute("aria-pressed"), "true");
+      if (width <= 900) {
+        assert.equal(await page.locator("[data-itinerary-day][open]").count(), 0, "Selecting a mobile stop keeps the day list closed");
+        assert.ok(Math.abs(await page.evaluate(() => window.scrollY) - routeScrollY) <= 1, "Selecting a mobile stop keeps the page in place");
+        await routePanel.getByRole("button", { name: `Open day ${count}`, exact: false }).click();
+      }
       assert.equal(await page.locator(`[data-itinerary-day="${count}"]`).getAttribute("open"), "");
       await page.locator(`[data-itinerary-day="${count}"] summary`).focus();
       await page.keyboard.press("Enter");

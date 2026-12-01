@@ -1,6 +1,6 @@
 import Head from "next/head";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
   ArrowRight,
@@ -321,23 +321,27 @@ function AccommodationOptions({ dayNumber, stays }: { dayNumber: number; stays: 
 function DayByDay({ trip }: { trip: Itinerary }) {
   const [openDays, setOpenDays] = useState<Set<number>>(() => new Set([0]));
   const [selected, setSelected] = useState(0);
-  const routeStops = getItineraryRouteStops(trip);
+  const routeStops = useMemo(() => getItineraryRouteStops(trip), [trip]);
   const allOpen = openDays.size === trip.days.length;
   function toggleDay(index: number) {
     const stopIndex = routeStops.findIndex(stop => stop.dayNumber === index + 1);
     if (stopIndex >= 0) setSelected(stopIndex);
     setOpenDays(current => { const next = new Set(current); if (next.has(index)) next.delete(index); else next.add(index); return next; });
   }
-  function selectDay(index: number) {
-    const stopIndex = routeStops.findIndex(stop => stop.dayNumber === index + 1);
-    if (stopIndex >= 0) setSelected(stopIndex);
-    setOpenDays(current => new Set([...current, index]));
-    document.getElementById(`day-${index + 1}`)?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
+  function selectRoutePoint(index: number) {
+    setSelected(index);
+    if (!window.matchMedia("(max-width: 900px), (pointer: coarse)").matches) {
+      openDay(routeStops[index].dayNumber);
+    }
+  }
+  function openDay(dayNumber: number) {
+    setOpenDays(current => new Set([...current, dayNumber - 1]));
+    document.getElementById(`day-${dayNumber}`)?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
   }
   const activeStop = routeStops[selected];
   return <section className={`${s.daySection} ${s.shell}`} id="itinerary" aria-labelledby="itinerary-title">
     <aside className={s.routeAside} aria-label="Your trip route"><div className={s.routeSticky}>
-      <div className={s.routeCard}>{routeStops.length > 0 && <ItineraryRouteMap stops={routeStops} selectedIndex={selected} onSelect={setSelected} />}<div className={s.routeBody}><Eyebrow>Your journey, day by day</Eyebrow><ol>{routeStops.map((stop, index) => <li key={`${stop.name}-${index}`}><button type="button" aria-pressed={selected === index} onClick={() => selectDay(stop.dayNumber - 1)}><span>{String(index + 1).padStart(2, "0")}</span><strong>{stop.name}</strong><small>{stop.label}</small></button></li>)}</ol>{activeStop && <div className={s.routeDetail} aria-live="polite"><strong>{activeStop.name}</strong><p>{activeStop.description}</p><button type="button" onClick={() => selectDay(activeStop.dayNumber - 1)}>Open day {activeStop.dayNumber} <Arrow /></button></div>}</div></div>
+      <div className={s.routeCard}>{routeStops.length > 0 && <ItineraryRouteMap stops={routeStops} selectedIndex={selected} onSelect={setSelected} />}<div className={s.routeBody}><Eyebrow>Your journey, day by day</Eyebrow><ol>{routeStops.map((stop, index) => <li key={`${stop.name}-${index}`}><button type="button" aria-pressed={selected === index} onClick={() => selectRoutePoint(index)}><span>{String(index + 1).padStart(2, "0")}</span><strong>{stop.name}</strong><small>{stop.label}</small></button></li>)}</ol>{activeStop && <div className={s.routeDetail} aria-live="polite"><strong>{activeStop.name}</strong><p>{activeStop.description}</p><button type="button" onClick={() => openDay(activeStop.dayNumber)}>Open day {activeStop.dayNumber} <Arrow /></button></div>}</div></div>
       <div className={s.planCard}><div className={s.planCardCopy}><Eyebrow>Plan your trip</Eyebrow><h3>A local team.<br />A journey that’s yours.</h3><p>Share your dates and ideas with our Arusha team. We’ll help shape the details.</p></div><div className={s.planCardActions}><a href="#enquire" className={s.primary}>Request a quote <ArrowRight aria-hidden="true" /></a><a className={s.textLink} href={whatsapp(trip.title)} target="_blank" rel="noreferrer">Ask a question</a></div></div>
     </div></aside>
     <div className={s.days}><div className={s.daysHeading}><div><Eyebrow>Daily plan</Eyebrow><h2 id="itinerary-title">Itinerary</h2></div><button type="button" className={s.outlineButton} aria-expanded={allOpen} onClick={() => setOpenDays(allOpen ? new Set() : new Set(trip.days.map((_, index) => index)))}>{allOpen ? "Collapse all days" : "Show all days"}</button></div>

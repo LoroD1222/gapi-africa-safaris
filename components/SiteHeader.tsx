@@ -7,7 +7,7 @@ export default function SiteHeader({ page }: { page?: "offer" | "itineraries" })
         <Image className="hero__logo" src="/images/gapi-logo.png" alt="GAPI Africa Safaris home" width={110} height={78} />
       </a>
       <nav className="hero__header-actions" aria-label="Main navigation">
-        <a className="itineraries-nav-link" href="/itineraries" aria-current={page === "itineraries" ? "page" : undefined}>Our itineraries</a>
+        <a className="itineraries-nav-link" href="/itineraries" aria-label="Our itineraries" aria-current={page === "itineraries" ? "page" : undefined}><span><span className="site-header__our">Our </span>itineraries</span></a>
         <a className="contact-link contact-link--hero" href="https://wa.me/255755002863" target="_blank" rel="noreferrer" aria-label="Chat with GAPI Africa Safaris on WhatsApp">
           <img src="/icons/hero-4.svg" alt="" width={18} height={18} />
           <span>WhatsApp +255 755 002 863</span>
