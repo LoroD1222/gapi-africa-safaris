@@ -4,12 +4,14 @@ import { consentCookie, metaPixelId } from "@/lib/meta-settings";
 export default function MetaTracking() {
   if (!metaPixelId) return null;
   return <>
-    <div className="measurement-settings" hidden data-measurement-settings><button type="button" aria-controls="measurement-choice">Cookie settings</button></div>
-    <aside id="measurement-choice" className="measurement-choice" aria-label="Advertising cookies" hidden>
-      <strong>Advertising cookies</strong>
-      <p>May we share page visits, enquiry confirmations and browser identifiers with Meta to measure our ads?</p>
-      <div><button type="button" data-choice="allow">Allow</button><button type="button" data-choice="decline">Decline</button></div>
-    </aside>
+    <details className="measurement-settings" hidden data-measurement-settings>
+      <summary>Cookie settings</summary>
+      <div className="measurement-choice">
+        <strong>Advertising cookies</strong>
+        <p>May we share page visits, enquiry confirmations and browser identifiers with Meta to measure our ads?</p>
+        <div><button type="button" data-choice="allow">Allow</button><button type="button" data-choice="decline">Decline</button></div>
+      </div>
+    </details>
     <script defer src="/meta-measurement.js" data-pixel-id={metaPixelId} data-cookie={consentCookie} />
   </>;
 }

@@ -69,26 +69,23 @@ body {
   background: var(--night);
   text-align: center;
 }
-.measurement-settings button {
-  border: 0;
+.measurement-settings summary {
+  width: fit-content;
+  margin-inline: auto;
   padding: .45rem;
-  background: transparent;
   color: var(--sand);
   text-decoration: underline;
   cursor: pointer;
 }
 .measurement-choice {
-  position: fixed;
-  z-index: 90;
-  bottom: max(1rem, env(safe-area-inset-bottom));
-  left: 1rem;
-  width: min(24rem, calc(100% - 2rem));
+  width: min(24rem, 100%);
+  margin: .5rem auto;
   padding: 1.1rem 1.25rem;
   border: 1px solid var(--line);
   border-radius: .6rem;
   background: var(--surface);
   color: var(--ink);
-  box-shadow: 0 4px 24px #231b1429;
+  text-align: left;
 }
 .measurement-choice p { margin: .4rem 0 .8rem; line-height: 1.45; }
 .measurement-choice div { display: flex; gap: .6rem; }

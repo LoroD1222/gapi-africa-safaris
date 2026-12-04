@@ -1,9 +1,7 @@
 (() => {
   const { pixelId, cookie } = document.currentScript.dataset;
-  const panel = document.getElementById("measurement-choice");
   const settings = document.querySelector("[data-measurement-settings]");
-  if (!pixelId || !panel || !settings) return;
-  const settingsButton = settings.querySelector("button");
+  if (!pixelId || !settings) return;
   let lastPage;
 
   function choice() {
@@ -46,18 +44,15 @@
       window.fbq?.("consent", "revoke");
       lastPage = undefined;
     }
-    panel.hidden = saved === "allow" || saved === "decline";
   }
 
   settings.hidden = false;
-  settingsButton.addEventListener("click", () => {
-    panel.hidden = false;
-    panel.querySelector("button").focus();
-  });
-  panel.addEventListener("click", event => {
+  settings.addEventListener("click", event => {
     const value = event.target.closest("button")?.dataset.choice;
     if (value !== "allow" && value !== "decline") return;
     document.cookie = cookie + "=" + value + "; Path=/; Max-Age=15552000; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : "");
+    settings.open = false;
+    settings.querySelector("summary").focus({ preventScroll: true });
     refreshChoice();
   });
   window.addEventListener("gapi:page-view", pageView);
