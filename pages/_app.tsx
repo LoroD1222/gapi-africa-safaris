@@ -1,5 +1,7 @@
 import type { AppProps } from "next/app";
 import localFont from "next/font/local";
+import { metaPixelId } from "@/lib/meta-settings";
+import { useEffect } from "react";
 import "../app/globals.css";
 import "leaflet/dist/leaflet.css";
 
@@ -17,7 +19,13 @@ const playfair = localFont({
   weight: "400 900",
 });
 
-export default function App({ Component, pageProps }: AppProps) {
+export default function App({ Component, pageProps, router }: AppProps) {
+  useEffect(() => {
+    if (!metaPixelId) return;
+    const pageView = () => window.dispatchEvent(new Event("gapi:page-view"));
+    router.events.on("routeChangeComplete", pageView);
+    return () => { router.events.off("routeChangeComplete", pageView); };
+  }, [router.events]);
   return (
     <div className={`${dmSans.variable} ${playfair.variable} site-fonts`}>
       <Component {...pageProps} />

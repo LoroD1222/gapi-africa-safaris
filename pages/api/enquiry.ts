@@ -1,5 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { Resend } from "resend";
+import { sendMetaLead } from "@/lib/meta-lead";
 
 type EnquirySource = "homepage-quote" | "itinerary";
 type EnquiryPayload = {
@@ -154,6 +155,7 @@ export default async function handler(request: NextApiRequest, response: NextApi
       console.error("Resend delivery failed", error);
       return response.status(502).json({ ok: false, error: "We could not send your enquiry. Please try again or contact GAPI on WhatsApp." });
     }
+    if (data?.id) await sendMetaLead(request, data.id, getIp(request));
     return response.status(202).json({ ok: true, id: data?.id });
   } catch (error) {
     console.error("Resend request failed", error);

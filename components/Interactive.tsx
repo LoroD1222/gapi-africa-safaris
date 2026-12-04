@@ -366,6 +366,7 @@ const interactionCode = String.raw`
         });
         const result = await response.json().catch(() => ({}));
         if (!response.ok || !result.ok) throw new Error(result.error || 'We could not send your request. Please try again.');
+        if (result.id) window.dispatchEvent(new CustomEvent('gapi:enquiry-sent', { detail: result.id }));
         form.hidden = true;
         done.hidden = false;
         setStatus('Your request was sent successfully.', 'success');

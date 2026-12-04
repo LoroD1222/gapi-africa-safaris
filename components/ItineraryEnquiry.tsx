@@ -93,8 +93,9 @@ export default function ItineraryEnquiry({ title, category }: ItineraryEnquiryPr
           website,
         }),
       });
-      const result = await response.json().catch(() => ({})) as { ok?: boolean; error?: string };
+      const result = await response.json().catch(() => ({})) as { ok?: boolean; error?: string; id?: string };
       if (!response.ok || !result.ok) throw new Error(result.error || "We could not send your enquiry. Please try again.");
+      if (result.id) window.dispatchEvent(new CustomEvent("gapi:enquiry-sent", { detail: result.id }));
       focusRequest.current = "review";
       setDeliveryState("sent");
       setDeliveryMessage("Your enquiry was sent successfully.");
