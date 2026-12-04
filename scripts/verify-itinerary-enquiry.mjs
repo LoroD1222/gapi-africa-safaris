@@ -202,23 +202,6 @@ try {
         await assertBounds(page, card, width, "Review");
         if (trip.category === "Safari" || trip.category === "Kilimanjaro") await screenshotCard(page, card, `${outputDirectory}/${trip.category.toLowerCase()}-review-${width}.png`);
 
-        await card.getByRole("button", { name: "Send enquiry" }).click();
-        await card.getByRole("heading", { name: "Enquiry sent" }).waitFor();
-        assert.equal(submissions.length, 1, "The itinerary form should submit once through the enquiry API");
-        assert.deepEqual(submissions[0], {
-          source: "itinerary",
-          tripTitle: trip.title,
-          category: trip.category,
-          dates: details.dates,
-          adults: details.adults,
-          children: details.children,
-          accommodation: trip.accommodation ? details.accommodation : "",
-          name: details.name,
-          email: details.email,
-          message: details.notes,
-          website: "",
-        });
-
         await card.getByRole("button", { name: "Edit enquiry" }).click();
         await field("dates").waitFor({ state: "visible" });
         assert.equal(await field("dates").evaluate((element) => element === document.activeElement), true, "Editing returns focus to travel dates");
@@ -230,12 +213,27 @@ try {
         await submit.click();
         await assertReview(card, trip, updated);
         await card.getByRole("button", { name: "Send enquiry" }).click();
-        await card.getByRole("heading", { name: "Enquiry sent" }).waitFor();
-        assert.equal(submissions.length, 2, "An edited itinerary enquiry should be sent through the API again");
-        assert.equal(submissions[1].dates, updated.dates);
-        assert.equal(submissions[1].email, updated.email);
+        const success = card.getByRole("heading", { name: "Enquiry sent successfully." });
+        await success.waitFor();
+        assert.equal(await success.evaluate(element => element === document.activeElement), true);
+        assert.equal(await card.innerText(), "Enquiry sent successfully.");
+        assert.equal(await card.locator("a, button, dl").count(), 0);
+        assert.equal(await card.locator("svg path").evaluate(path => getComputedStyle(path).animationName), "none", "Reduced motion shows a static tick");
+        assert.deepEqual(submissions, [{
+          source: "itinerary",
+          tripTitle: trip.title,
+          category: trip.category,
+          dates: updated.dates,
+          adults: updated.adults,
+          children: updated.children,
+          accommodation: trip.accommodation ? updated.accommodation : "",
+          name: updated.name,
+          email: updated.email,
+          message: updated.notes,
+          website: "",
+        }]);
         assert.equal(await page.evaluate(() => localStorage.length), 0, "No personal data is stored in localStorage");
-        assert.deepEqual(writes, [`POST ${base}/api/enquiry`, `POST ${base}/api/enquiry`], "Only the two expected enquiry API writes occur");
+        assert.deepEqual(writes, [`POST ${base}/api/enquiry`], "Only the expected enquiry API write occurs");
         assert.deepEqual(externalRequests, [], "No unexpected third-party requests or real messages are made");
         assert.deepEqual(failedRequests, [], "All local resources load successfully");
         assert.deepEqual(errors, [], "No browser errors");

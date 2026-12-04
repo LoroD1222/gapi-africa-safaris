@@ -84,19 +84,21 @@ const faqWorks = (await secondFaq.getAttribute("aria-expanded")) === "true";
 await interactionPage.locator("#quote").scrollIntoViewIfNeeded();
 await interactionPage.getByRole("button", { name: "Next: Contact details" }).click();
 const requiredValidationWorks = await interactionPage.getByRole("heading", { name: "Tell us about your trip." }).isVisible();
-await interactionPage.locator('input[name="dates"]').fill("July 2027");
+await interactionPage.locator('input[name="dates"]').fill("2027-07-01");
 await interactionPage.getByRole("button", { name: "Next: Contact details" }).click();
 const stepTwoWorks = await interactionPage.getByRole("heading", { name: "How can we reach you?" }).isVisible();
 await interactionPage.locator('input[name="name"]').fill("Test Traveller");
 await interactionPage.locator('input[name="email"]').fill("traveller@example.com");
+await interactionPage.locator('input[name="phone"]').fill("+255 755 002 800");
+let payload;
+await interactionPage.route("**/api/enquiry", async route => {
+  payload = route.request().postDataJSON();
+  await route.fulfill({ json: { ok: true, id: "test-enquiry" } });
+});
 await interactionPage.getByRole("button", { name: "Send My Request" }).click();
-const confirmationWorks = await interactionPage.getByRole("heading", { name: "Your request is ready." }).isVisible()
-  && (await interactionPage.locator("[data-quote-whatsapp]").getAttribute("href"))?.includes("text=");
-const requestText = new URL(await interactionPage.locator("[data-quote-whatsapp]").getAttribute("href")).searchParams.get("text");
-const completeRequestWorks = requestText.includes("Travel dates: July 2027")
-  && requestText.includes("Accommodation: Luxury")
-  && requestText.includes("Adults: 2")
-  && !requestText.includes(": null");
+await interactionPage.getByRole("heading", { name: "Enquiry sent successfully." }).waitFor();
+const confirmationWorks = (await interactionPage.locator("[data-quote-done]").innerText()) === "Enquiry sent successfully.";
+const completeRequestWorks = payload.dates === "2027-07-01" && payload.accommodation === "Luxury" && payload.adults === "2";
 
 const interactions = { accommodationChoiceWorks, faqWorks, requiredValidationWorks, stepTwoWorks, confirmationWorks, completeRequestWorks };
 await interactionPage.close();

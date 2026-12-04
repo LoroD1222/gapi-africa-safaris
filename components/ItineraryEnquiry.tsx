@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type SubmitEvent } from "react";
+import EnquirySuccess from "./EnquirySuccess";
 import styles from "./ItineraryEnquiry.module.css";
 
 type ItineraryEnquiryProps = {
@@ -98,25 +99,32 @@ export default function ItineraryEnquiry({ title, category }: ItineraryEnquiryPr
       if (result.id) window.dispatchEvent(new CustomEvent("gapi:enquiry-sent", { detail: result.id }));
       focusRequest.current = "review";
       setDeliveryState("sent");
-      setDeliveryMessage("Your enquiry was sent successfully.");
     } catch (error) {
       setDeliveryState("error");
       setDeliveryMessage(error instanceof Error ? error.message : "We could not send your enquiry. Please try again or contact GAPI on WhatsApp.");
     }
   }
 
+  if (deliveryState === "sent") {
+    return (
+      <div className={styles.card} data-itinerary-enquiry>
+        <EnquirySuccess heading="h3" headingRef={reviewHeading} />
+      </div>
+    );
+  }
+
   return (
     <div className={styles.card} data-itinerary-enquiry>
       <p className={styles.screenReaderOnly} role="status" aria-live="polite">
-        {deliveryState === "sent" ? "Your enquiry has been sent to GAPI Africa Safaris." : reviewing ? "Enquiry ready to review. Nothing has been sent." : "Enter your travel preferences to prepare an enquiry."}
+        {reviewing ? "Enquiry ready to review. Nothing has been sent." : "Enter your travel preferences to prepare an enquiry."}
       </p>
       {reviewing ? (
         <section aria-labelledby={`${id}-review-title`} data-enquiry-review>
-          <p className={styles.eyebrow}>{deliveryState === "sent" ? "Thank you" : "Your travel plans"}</p>
+          <p className={styles.eyebrow}>Your travel plans</p>
           <h3 className={styles.heading} id={`${id}-review-title`} ref={reviewHeading} tabIndex={-1}>
-            {deliveryState === "sent" ? "Enquiry sent" : "Review your enquiry"}
+            Review your enquiry
           </h3>
-          <p className={styles.intro}>{deliveryState === "sent" ? "Your trip details have been emailed to GAPI Africa Safaris. Our local team will reply to the email address you provided." : "Nothing has been sent yet. Check your details, then send your enquiry securely to GAPI."}</p>
+          <p className={styles.intro}>Nothing has been sent yet. Check your details, then send your enquiry securely to GAPI.</p>
           <p className={styles.tripTitle}>{title}</p>
           <dl className={styles.review}>
             {enquiryDetails.map(([label, value]) => (
@@ -127,15 +135,15 @@ export default function ItineraryEnquiry({ title, category }: ItineraryEnquiryPr
             ))}
           </dl>
           <div className={styles.actions}>
-            {deliveryState !== "sent" && <button className={styles.primary} type="button" onClick={sendEnquiry} disabled={deliveryState === "sending"} data-enquiry-send>{deliveryState === "sending" ? "Sending…" : "Send enquiry"}</button>}
+            <button className={styles.primary} type="button" onClick={sendEnquiry} disabled={deliveryState === "sending"} data-enquiry-send>{deliveryState === "sending" ? "Sending…" : "Send enquiry"}</button>
             <a className={styles.secondary} href={whatsappHref} target="_blank" rel="noopener noreferrer" data-enquiry-whatsapp>
-              {deliveryState === "sent" ? "Also message us on WhatsApp" : "Use WhatsApp instead"} <span className={styles.screenReaderOnly}>(opens a new tab)</span>
+              Use WhatsApp instead <span className={styles.screenReaderOnly}>(opens a new tab)</span>
             </a>
-            {deliveryState !== "sent" && <a className={styles.secondary} href={emailHref} data-enquiry-email>Use your email app instead</a>}
-            <button className={styles.edit} type="button" onClick={editEnquiry} data-enquiry-edit>Edit enquiry</button>
+            <a className={styles.secondary} href={emailHref} data-enquiry-email>Use your email app instead</a>
+            <button className={styles.edit} type="button" onClick={editEnquiry} disabled={deliveryState === "sending"} data-enquiry-edit>Edit enquiry</button>
           </div>
-          <p className={`${styles.deliveryStatus} ${deliveryState === "error" ? styles.deliveryError : deliveryState === "sent" ? styles.deliverySuccess : ""}`} role="status" aria-live="assertive">{deliveryMessage}</p>
-          <p className={styles.finePrint}>{deliveryState === "sent" ? "Sending an enquiry does not confirm a booking. Availability, accommodation and the final price are confirmed by GAPI." : "If email delivery is unavailable, you can still contact GAPI using WhatsApp or your email app."}</p>
+          <p className={`${styles.deliveryStatus} ${deliveryState === "error" ? styles.deliveryError : ""}`} role="status" aria-live="assertive">{deliveryMessage}</p>
+          <p className={styles.finePrint}>If email delivery is unavailable, you can still contact GAPI using WhatsApp or your email app.</p>
         </section>
       ) : (
         <form onSubmit={prepareEnquiry} aria-labelledby={`${id}-form-title`}>

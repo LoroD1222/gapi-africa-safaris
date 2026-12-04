@@ -1,7 +1,19 @@
 import type { ReactNode } from "react";
+import { getCountries, getCountryCallingCode } from "libphonenumber-js/min";
 import { accommodationOptions, accommodationStyles } from "./accommodation";
+import EnquirySuccess from "./EnquirySuccess";
 
-const WHATSAPP_URL = "https://wa.me/255755002863";
+const regionNames = new Intl.DisplayNames("en", { type: "region" });
+const dialCodes = new Map<string, string>(getCountries().map((iso) => [iso, getCountryCallingCode(iso)]));
+// These territories use another country's numbering plan.
+dialCodes.set("EH", getCountryCallingCode("MA"));
+dialCodes.set("PN", getCountryCallingCode("NZ"));
+const phoneCountries = Array.from(dialCodes, ([iso, code]) => ({
+  iso,
+  name: regionNames.of(iso) ?? iso,
+  dialCode: `+${code}`,
+  flag: String.fromCodePoint(...Array.from(iso, (letter) => 0x1f1e6 + letter.charCodeAt(0) - 65)),
+})).sort((a, b) => a.name.localeCompare(b.name, "en"));
 
 function Icon({ src, size = 18 }: { src: string; size?: number }) {
   return <img aria-hidden="true" src={src} width={size} height={size} alt="" />;
@@ -85,17 +97,10 @@ export function QuoteForm() {
             <label className="field">
               <span>WhatsApp country or region</span>
               <select data-whatsapp-country defaultValue="">
-                <option value="">Enter any country code</option>
-                <option value="+61">Australia (+61)</option>
-                <option value="+1">Canada / United States (+1)</option>
-                <option value="+33">France (+33)</option>
-                <option value="+49">Germany (+49)</option>
-                <option value="+91">India (+91)</option>
-                <option value="+254">Kenya (+254)</option>
-                <option value="+31">Netherlands (+31)</option>
-                <option value="+27">South Africa (+27)</option>
-                <option value="+255">Tanzania (+255)</option>
-                <option value="+44">United Kingdom (+44)</option>
+                <option value="">Choose country or region</option>
+                {phoneCountries.map(({ iso, name, dialCode, flag }) => (
+                  <option key={iso} value={iso} data-dial-code={dialCode}>{name} {flag} ({dialCode})</option>
+                ))}
               </select>
             </label>
             <label className="field">
@@ -115,12 +120,7 @@ export function QuoteForm() {
       </form>
 
       <div className="quote-form quote-form--done" data-quote-done hidden>
-        <Eyebrow>Thank you</Eyebrow>
-        <h2 tabIndex={-1} data-quote-done-heading>Request received.</h2>
-        <p>Your trip details have been emailed to GAPI Africa Safaris. Our local team will reply using the contact information you provided.</p>
-        <dl className="quote-review" data-quote-review />
-        <a className="button button--primary" href={WHATSAPP_URL} data-quote-whatsapp target="_blank" rel="noreferrer"><span>Also message us on WhatsApp</span><ArrowIcon /></a>
-        <button className="button button--dark" type="button" data-quote-edit>Edit request</button>
+        <EnquirySuccess heading="h2" />
       </div>
     </>
   );
@@ -178,12 +178,10 @@ const interactionCode = String.raw`
   const title = form.querySelector('[data-quote-title]');
   const progress = form.querySelector('[data-progress-step-two]');
   const progressLabel = form.querySelector('[data-progress-label]');
-  const doneHeading = done.querySelector('[data-quote-done-heading]');
-  const whatsapp = done.querySelector('[data-quote-whatsapp]');
+  const doneHeading = done.querySelector('h2');
   const status = form.querySelector('[data-quote-status]');
   const sendButton = form.querySelector('[data-quote-send]');
   const summary = form.querySelector('[data-quote-summary]');
-  const review = done.querySelector('[data-quote-review]');
   const stayStatus = document.querySelector('[data-stay-status]');
 
   // Inactive steps are disabled for native validation, but their values still
@@ -209,44 +207,6 @@ const interactionCode = String.raw`
     summary.textContent = [data.dates || 'Dates to be confirmed', travellers(data), data.accommodation + ' stays', data.kilimanjaro === 'Yes' ? 'Kilimanjaro extension requested' : 'No Kilimanjaro extension'].join(' · ');
   };
 
-  const updateRequest = () => {
-    const data = readQuote();
-    const message = [
-      'Hello GAPI Africa Safaris, I would like a quote for the Serengeti + Zanzibar offer.',
-      '',
-      'Travel dates: ' + data.dates,
-      'Adults: ' + data.adults,
-      'Children: ' + (data.children || '0'),
-      'Accommodation: ' + data.accommodation,
-      'Kilimanjaro add-on: ' + data.kilimanjaro,
-      'Name: ' + data.name,
-      'Email: ' + data.email,
-      'WhatsApp: ' + (data.phone || 'Not provided'),
-      'Notes: ' + (data.message || 'None'),
-    ].join('\n');
-    whatsapp.href = '${WHATSAPP_URL}?text=' + encodeURIComponent(message);
-
-    const details = [
-      ['Travel dates', data.dates],
-      ['Travellers', travellers(data)],
-      ['Accommodation', data.accommodation],
-      ['Kilimanjaro', data.kilimanjaro === 'Yes' ? 'Yes — optional paid extension' : 'No'],
-      ['Name', data.name],
-      ['Email', data.email],
-      ...(data.phone ? [['WhatsApp', data.phone]] : []),
-      ...(data.message ? [['Notes', data.message]] : []),
-    ];
-    review.replaceChildren(...details.map(([label, value]) => {
-      const row = document.createElement('div');
-      const term = document.createElement('dt');
-      const description = document.createElement('dd');
-      term.textContent = label;
-      description.textContent = value;
-      row.append(term, description);
-      return row;
-    }));
-  };
-
   const setAccommodation = (value, announce = true) => {
     const style = styles[value];
     if (!style) return;
@@ -265,7 +225,6 @@ const interactionCode = String.raw`
     });
     if (announce && stayStatus) stayStatus.textContent = style.summary;
     updateSummary();
-    if (!done.hidden) updateRequest();
   };
 
   document.querySelectorAll('input[name="stay-accommodation"], input[name="accommodation"]').forEach((input) => {
@@ -275,15 +234,15 @@ const interactionCode = String.raw`
   });
   const country = form.querySelector('[data-whatsapp-country]');
   const phone = form.elements.namedItem('phone');
-  const codes = [...country.options].map(option => option.value).filter(Boolean);
+  const regions = [...country.options].filter(option => option.dataset.dialCode);
+  const codes = [...new Set(regions.map(option => option.dataset.dialCode))].sort((a, b) => b.length - a.length);
   const callingCode = value => codes.find(code => value.startsWith(code)) || '';
   country.addEventListener('change', () => {
-    const code = country.value;
+    const code = country.selectedOptions[0]?.dataset.dialCode;
     if (!code) { phone.focus(); return; }
     const value = phone.value.trim();
     const oldCode = callingCode(value);
-    // For an unlisted international number, let the visitor replace the
-    // country code directly without discarding the number they have entered.
+    // Keep manually entered international service numbers intact.
     if (value.startsWith('+') && !oldCode) {
       country.value = '';
       phone.focus();
@@ -292,6 +251,7 @@ const interactionCode = String.raw`
     const number = value.slice(oldCode.length).trim();
     phone.value = code + (number ? ' ' + number : '');
     phone.dispatchEvent(new Event('input', { bubbles: true }));
+    phone.focus();
   });
 
   form.addEventListener('change', updateSummary);
@@ -302,7 +262,11 @@ const interactionCode = String.raw`
     }
     if (input === phone) {
       const value = phone.value.trim().replace(/[ ().-]/g, '');
-      country.value = callingCode(phone.value.trim());
+      const code = callingCode(value);
+      if (country.selectedOptions[0]?.dataset.dialCode !== code) {
+        const matches = regions.filter(option => option.dataset.dialCode === code);
+        country.value = matches.length === 1 ? matches[0].value : '';
+      }
       phone.setCustomValidity(phone.value && !/^\+[1-9]\d{6,14}$/.test(value) ? 'Enter a WhatsApp number with its international country code.' : '');
     }
     status.textContent = '';
@@ -339,10 +303,8 @@ const interactionCode = String.raw`
       showStep(2);
       second.querySelector('input')?.scrollIntoView({ block: 'center', behavior: 'instant' });
     } else {
-      updateRequest();
       const data = readQuote();
       sendButton.disabled = true;
-      sendButton.dataset.originalLabel = sendButton.textContent;
       sendButton.textContent = 'Sending…';
       setStatus('Sending your request securely…', 'sending');
       try {
@@ -369,7 +331,6 @@ const interactionCode = String.raw`
         if (result.id) window.dispatchEvent(new CustomEvent('gapi:enquiry-sent', { detail: result.id }));
         form.hidden = true;
         done.hidden = false;
-        setStatus('Your request was sent successfully.', 'success');
         doneHeading?.focus({ preventScroll: true });
         done.scrollIntoView({ block: 'start', behavior: 'instant' });
       } catch (error) {
@@ -390,10 +351,6 @@ const interactionCode = String.raw`
     status.textContent = event.target.validationMessage || 'Please check the highlighted field before continuing.';
   }, true);
   form.querySelector('[data-quote-back]')?.addEventListener('click', () => {
-    showStep(1);
-    form.scrollIntoView({ block: 'start', behavior: 'instant' });
-  });
-  done.querySelector('[data-quote-edit]')?.addEventListener('click', () => {
     showStep(1);
     form.scrollIntoView({ block: 'start', behavior: 'instant' });
   });

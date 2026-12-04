@@ -91,40 +91,15 @@ async function assertQuoteControlsFit(form, width) {
   assert.deepEqual(clipped, [], `${width}px: quote choices should fit the form's content width`);
 }
 
-function expectedMessage(details) {
-  return [
-    "Hello GAPI Africa Safaris, I would like a quote for the Serengeti + Zanzibar offer.",
-    "",
-    `Travel dates: ${details.dates}`,
-    `Adults: ${details.adults}`,
-    `Children: ${details.children}`,
-    `Accommodation: ${details.accommodation}`,
-    `Kilimanjaro add-on: ${details.kilimanjaro}`,
-    `Name: ${details.name}`,
-    `Email: ${details.email}`,
-    `WhatsApp: ${details.phone || "Not provided"}`,
-    `Notes: ${details.message || "None"}`,
-  ].join("\n");
-}
-
-async function assertPreparedRequest(page, details) {
-  await page.getByRole("heading", { name: "Request received." }).waitFor();
-  assert.equal(await page.locator("[data-quote-done]").isVisible(), true);
+async function assertConfirmation(page) {
+  const done = page.locator("[data-quote-done]");
+  const heading = done.getByRole("heading", { name: "Enquiry sent successfully." });
+  await heading.waitFor();
+  assert.equal(await heading.evaluate(element => element === document.activeElement), true);
+  assert.equal(await done.innerText(), "Enquiry sent successfully.");
+  assert.equal(await done.locator("a, button, dl").count(), 0);
+  assert.equal(await done.locator("svg path").evaluate(path => getComputedStyle(path).animationName), "draw-enquiry-tick");
   assert.equal(await page.locator("[data-quote-form]").isVisible(), false);
-  const href = await page.locator("[data-quote-whatsapp]").getAttribute("href");
-  const url = new URL(href);
-  assert.equal(url.origin, "https://wa.me");
-  assert.equal(url.pathname, "/255755002863");
-  const message = url.searchParams.get("text");
-  assert.equal(message, expectedMessage(details), "WhatsApp must contain every current form value with real newlines");
-  assert.ok(message.includes("\n"), "Message should contain newline separators");
-  assert.equal(message.includes("\\n"), false, "Message must not contain literal backslash-n separators");
-  assert.doesNotMatch(message, /\b(?:null|undefined)\b/);
-  const review = await page.locator("[data-quote-review]").innerText();
-  for (const value of [details.dates, details.accommodation, details.name, details.email]) {
-    assert.ok(review.includes(value), `Review should show ${value}`);
-  }
-  assert.match(review, /Kilimanjaro/i);
 }
 
 async function runAtWidth(width) {
@@ -132,12 +107,18 @@ async function runAtWidth(width) {
   page.setDefaultTimeout(15_000);
   const errors = [];
   const submissions = [];
+  let failNextSubmission = true;
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => {
     if (message.type() === "error") errors.push(message.text());
   });
   // Exercise the complete email submission flow without sending a real email.
   await page.route("**/api/enquiry", async (route) => {
+    if (failNextSubmission) {
+      failNextSubmission = false;
+      await route.fulfill({ json: { ok: false, error: "Please try again." } });
+      return;
+    }
     submissions.push(route.request().postDataJSON());
     await route.fulfill({ status: 202, contentType: "application/json", body: JSON.stringify({ ok: true, id: `test-${submissions.length}` }) });
   });
@@ -247,16 +228,25 @@ async function runAtWidth(width) {
     const phone = form.locator('input[name="phone"]');
     await submit.click();
     assert.equal(await phone.evaluate((element) => element.validity.valueMissing), true);
-    await form.locator("[data-whatsapp-country]").selectOption("+44");
-    assert.equal(await phone.inputValue(), "+44");
-    await form.locator("[data-whatsapp-country]").selectOption("+255");
-    assert.equal(await phone.inputValue(), "+255");
-    await form.locator("[data-whatsapp-country]").selectOption("+44");
-    await phone.fill("+447700900123");
-    await form.locator("[data-whatsapp-country]").selectOption("+255");
-    assert.equal(await phone.inputValue(), "+255 7700900123");
+    const country = form.locator("[data-whatsapp-country]");
+    const options = country.locator("option[data-dial-code]");
+    assert.ok(await options.count() >= 245);
+    assert.ok(await options.evaluateAll(items => items.every(item =>
+      /\p{Regional_Indicator}{2}/u.test(item.textContent) && /^\+\d+$/.test(item.dataset.dialCode))));
+    await country.selectOption("CA");
+    await phone.fill("+1 613 555 0123");
+    assert.equal(await country.inputValue(), "CA");
+    await country.selectOption("US");
+    assert.equal(await phone.inputValue(), "+1 613 555 0123");
+    assert.equal(await country.inputValue(), "US");
+    await country.selectOption("BT");
+    assert.equal(await phone.inputValue(), "+975 613 555 0123");
+    await phone.fill("+255 755 002 800");
+    assert.equal(await country.inputValue(), "TZ");
+    await country.selectOption("GB");
+    assert.equal(await phone.inputValue(), "+44 755 002 800");
     await phone.fill(details.phone);
-    assert.equal(await form.locator("[data-whatsapp-country]").inputValue(), "+44");
+    assert.equal(await country.inputValue(), "GB");
     await form.locator('textarea[name="message"]').fill(details.message);
 
     await form.getByRole("button", { name: "Back", exact: true }).click();
@@ -272,7 +262,10 @@ async function runAtWidth(width) {
     }
     assert.equal(await form.locator('textarea[name="message"]').inputValue(), details.message);
     await submit.click();
-    await assertPreparedRequest(page, details);
+    await form.getByText("Please try again.", { exact: true }).waitFor();
+    assert.equal(await done.isVisible(), false);
+    await submit.click();
+    await assertConfirmation(page);
     assert.equal(submissions.length, 1, "The quote form should submit once through the enquiry API");
     assert.deepEqual(submissions[0], {
       source: "homepage-quote",
@@ -291,7 +284,7 @@ async function runAtWidth(width) {
     await assertNoOverflow(page, width, "prepared request");
     await done.screenshot({ path: `${outputDirectory}/request-ready-${width}.png`, animations: "disabled" });
 
-    await page.getByRole("button", { name: "Edit request", exact: true }).click();
+    await page.getByRole("link", { name: "Get My Free Quote", exact: true }).first().click();
     assert.equal(await form.isVisible(), true);
     assert.equal(await form.getAttribute("data-step"), "1");
     assert.equal(await done.isVisible(), false);
@@ -319,7 +312,7 @@ async function runAtWidth(width) {
     await form.locator('input[name="phone"]').fill(details.phone);
     await form.locator('textarea[name="message"]').fill(details.message);
     await submit.click();
-    await assertPreparedRequest(page, details);
+    await assertConfirmation(page);
     assert.equal(submissions.length, 2, "Editing and resending should create a second API submission");
     assert.equal(submissions[1].dates, details.dates);
     assert.equal(submissions[1].accommodation, details.accommodation);
