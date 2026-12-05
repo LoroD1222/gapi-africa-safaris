@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { AccommodationSelector, FaqList, faqs, InteractionScript, QuoteForm } from "./Interactive";
+import type { PhoneCountry } from "@/lib/phone-countries";
 import SiteHeader from "./SiteHeader";
 import WebsiteCredit from "./WebsiteCredit";
 import { accommodationStyles } from "./accommodation";
@@ -458,7 +459,7 @@ function Included() {
   );
 }
 
-function Quote() {
+function Quote({ phoneCountries }: { phoneCountries: PhoneCountry[] }) {
   return (
     <section className="quote section" id="quote" aria-label="Get your free quote">
       <div className="quote__card">
@@ -483,7 +484,7 @@ function Quote() {
             </div>
           </div>
         </aside>
-        <QuoteForm />
+        <QuoteForm phoneCountries={phoneCountries} />
       </div>
     </section>
   );
@@ -517,7 +518,7 @@ function Footer() {
   );
 }
 
-export default function LandingPage() {
+export default function LandingPage({ phoneCountries }: { phoneCountries: PhoneCountry[] }) {
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -563,7 +564,7 @@ export default function LandingPage() {
         <Kilimanjaro />
         <WhyGapi />
         <Included />
-        <Quote />
+        <Quote phoneCountries={phoneCountries} />
         <Faq />
       </main>
       <Footer />

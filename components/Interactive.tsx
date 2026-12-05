@@ -1,19 +1,7 @@
 import type { ReactNode } from "react";
-import { getCountries, getCountryCallingCode } from "libphonenumber-js/min";
+import type { PhoneCountry } from "@/lib/phone-countries";
 import { accommodationOptions, accommodationStyles } from "./accommodation";
 import EnquirySuccess from "./EnquirySuccess";
-
-const regionNames = new Intl.DisplayNames("en", { type: "region" });
-const dialCodes = new Map<string, string>(getCountries().map((iso) => [iso, getCountryCallingCode(iso)]));
-// These territories use another country's numbering plan.
-dialCodes.set("EH", getCountryCallingCode("MA"));
-dialCodes.set("PN", getCountryCallingCode("NZ"));
-const phoneCountries = Array.from(dialCodes, ([iso, code]) => ({
-  iso,
-  name: regionNames.of(iso) ?? iso,
-  dialCode: `+${code}`,
-  flag: String.fromCodePoint(...Array.from(iso, (letter) => 0x1f1e6 + letter.charCodeAt(0) - 65)),
-})).sort((a, b) => a.name.localeCompare(b.name, "en"));
 
 function Icon({ src, size = 18 }: { src: string; size?: number }) {
   return <img aria-hidden="true" src={src} width={size} height={size} alt="" />;
@@ -51,7 +39,7 @@ export function AccommodationSelector() {
   );
 }
 
-export function QuoteForm() {
+export function QuoteForm({ phoneCountries }: { phoneCountries: PhoneCountry[] }) {
   return (
     <>
       <form className="quote-form" data-quote-form data-step="1">

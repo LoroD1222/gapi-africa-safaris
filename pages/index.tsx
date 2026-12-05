@@ -1,5 +1,7 @@
 import Head from "next/head";
+import type { InferGetStaticPropsType } from "next";
 import LandingPage from "@/components/LandingPage";
+import { phoneCountries } from "@/lib/phone-countries";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://gapiafricasafaris.com";
 
@@ -7,7 +9,11 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://gapiafricasafaris.c
 // The static homepage needs only its small inline interaction script.
 export const config = { runtime: "nodejs", unstable_runtimeJS: false };
 
-export default function Home() {
+export function getStaticProps() {
+  return { props: { phoneCountries } };
+}
+
+export default function Home({ phoneCountries }: InferGetStaticPropsType<typeof getStaticProps>) {
   return (
     <>
       <Head>
@@ -37,7 +43,7 @@ export default function Home() {
         <meta name="twitter:description" content="3 Serengeti days, 4 Zanzibar days, and one extra island day free." />
         <meta name="twitter:image" content={`${siteUrl}/og-image.jpg`} />
       </Head>
-      <LandingPage />
+      <LandingPage phoneCountries={phoneCountries} />
     </>
   );
 }
