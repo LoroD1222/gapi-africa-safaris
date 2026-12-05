@@ -9,9 +9,12 @@ export async function sendMetaLead(request: NextApiRequest, id: string, ip: stri
   if (!token || !metaPixelId || !agent || request.cookies[consentCookie] !== "allow") return;
 
   try {
-    const source = new URL("/", process.env.NEXT_PUBLIC_SITE_URL || "https://landing.gapiafricasafaris.com");
+    const source = new URL("/", process.env.NEXT_PUBLIC_SITE_URL || "https://safari.gapiafricasafaris.com");
     if (request.headers.referer) {
       const referrer = new URL(request.headers.referer);
+      if (referrer.origin === "https://landing.gapiafricasafaris.com" && request.headers.host === referrer.host) {
+        source.host = referrer.host;
+      }
       if (referrer.origin === source.origin && /^\/itineraries\/[a-z0-9-]+\/?$/.test(referrer.pathname)) {
         source.pathname = referrer.pathname;
       }
