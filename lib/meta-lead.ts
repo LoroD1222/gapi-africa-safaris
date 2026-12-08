@@ -2,7 +2,7 @@ import { isIP } from "node:net";
 import type { NextApiRequest } from "next";
 import { consentCookie, metaPixelId } from "./meta-settings";
 
-// The mail provider's accepted message ID also identifies the browser Lead.
+// The same event ID identifies the browser and server Lead after the portal confirms the save.
 export async function sendMetaLead(request: NextApiRequest, id: string, ip: string) {
   const token = process.env.META_CONVERSIONS_ACCESS_TOKEN;
   const agent = request.headers["user-agent"];

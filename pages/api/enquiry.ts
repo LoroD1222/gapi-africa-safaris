@@ -1,6 +1,8 @@
+import { randomUUID } from "node:crypto";
 import type { NextApiRequest, NextApiResponse } from "next";
 import { Resend } from "resend";
 import { sendMetaLead } from "@/lib/meta-lead";
+import { consentCookie } from "@/lib/meta-settings";
 
 type EnquirySource = "homepage-quote" | "itinerary";
 type EnquiryPayload = {
@@ -110,27 +112,55 @@ function rows(payload: EnquiryPayload) {
   ];
 }
 
-export default async function handler(request: NextApiRequest, response: NextApiResponse<ApiResult>) {
-  response.setHeader("Cache-Control", "no-store");
-  if (request.method !== "POST") {
-    response.setHeader("Allow", "POST");
-    return response.status(405).json({ ok: false, error: "Method not allowed." });
+async function savePortalEnquiry(payload: EnquiryPayload, request: NextApiRequest, formKey: string) {
+  const consent = request.cookies[consentCookie] === "allow";
+  const referrer = request.headers.referer;
+  const page = referrer && URL.canParse(referrer) ? new URL(referrer) : undefined;
+  const tags = page?.host === request.headers.host ? page?.searchParams : undefined;
+  const notes = [
+    payload.source === "homepage-quote" ? "Homepage quote request" : "Itinerary enquiry",
+    payload.category && `Category: ${payload.category}`,
+    payload.accommodation && `Accommodation: ${payload.accommodation}`,
+    payload.kilimanjaro && `Kilimanjaro add-on: ${payload.kilimanjaro}`,
+    payload.message,
+  ].filter(Boolean).join("\n");
+
+  const result = await fetch("https://safari-digital-portal.vercel.app/api/inquiries", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Portal-Key": formKey },
+    redirect: "error",
+    signal: AbortSignal.timeout(12000),
+    body: JSON.stringify({
+      name: payload.name,
+      email: payload.email,
+      phone: payload.phone,
+      interested_in: payload.tripTitle,
+      travel_dates: payload.dates,
+      travellers: `Adults: ${payload.adults}, Children: ${payload.children || "0"}`,
+      message: notes,
+      utm_source: tags?.get("utm_source"),
+      utm_medium: tags?.get("utm_medium"),
+      utm_campaign: tags?.get("utm_campaign"),
+      fbclid: consent ? tags?.get("fbclid") : undefined,
+      fbc: consent ? request.cookies._fbc : undefined,
+      fbp: consent ? request.cookies._fbp : undefined,
+    }),
+  });
+  if (!result.ok || (await result.json().catch(() => null))?.ok !== true) {
+    throw new Error(`Portal rejected the enquiry (HTTP ${result.status}).`);
   }
+}
 
-  const parsed = parsePayload(request.body);
-  if (!parsed.payload) return response.status(422).json({ ok: false, error: parsed.error || "Invalid enquiry." });
-  if (parsed.payload.website) return response.status(200).json({ ok: true });
-  if (isRateLimited(getIp(request))) return response.status(429).json({ ok: false, error: "Too many requests. Please wait a few minutes and try again." });
-
+async function sendEnquiryEmail(payload: EnquiryPayload) {
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.RESEND_FROM_EMAIL;
   const to = process.env.GAPI_ENQUIRY_EMAIL || "info@gapiafricasafaris.com";
   if (!apiKey || !from) {
     console.error("Resend is not configured: RESEND_API_KEY and RESEND_FROM_EMAIL are required.");
-    return response.status(503).json({ ok: false, error: "Email delivery is temporarily unavailable. Please contact GAPI on WhatsApp." });
+    return;
   }
 
-  const details = rows(parsed.payload);
+  const details = rows(payload);
   const text = details.map(([label, value]) => `${label}: ${value}`).join("\n");
   const html = `
     <div style="font-family:Arial,sans-serif;max-width:680px;color:#243138">
@@ -146,19 +176,47 @@ export default async function handler(request: NextApiRequest, response: NextApi
     const { data, error } = await resend.emails.send({
       from,
       to: [to],
-      replyTo: parsed.payload.email,
-      subject: `GAPI enquiry: ${parsed.payload.tripTitle}`,
+      replyTo: payload.email,
+      subject: `GAPI enquiry: ${payload.tripTitle}`,
       text,
       html,
-    });
+    }, { signal: AbortSignal.timeout(5000) });
     if (error) {
-      console.error("Resend delivery failed", error);
-      return response.status(502).json({ ok: false, error: "We could not send your enquiry. Please try again or contact GAPI on WhatsApp." });
+      console.error("Enquiry email notification failed", error.name);
+      return;
     }
-    if (data?.id) await sendMetaLead(request, data.id, getIp(request));
-    return response.status(202).json({ ok: true, id: data?.id });
-  } catch (error) {
-    console.error("Resend request failed", error);
-    return response.status(502).json({ ok: false, error: "We could not send your enquiry. Please try again or contact GAPI on WhatsApp." });
+    return data?.id;
+  } catch {
+    console.error("Enquiry email notification did not complete.");
   }
+}
+
+export default async function handler(request: NextApiRequest, response: NextApiResponse<ApiResult>) {
+  response.setHeader("Cache-Control", "no-store");
+  if (request.method !== "POST") {
+    response.setHeader("Allow", "POST");
+    return response.status(405).json({ ok: false, error: "Method not allowed." });
+  }
+
+  const parsed = parsePayload(request.body);
+  if (!parsed.payload) return response.status(422).json({ ok: false, error: parsed.error || "Invalid enquiry." });
+  if (parsed.payload.website) return response.status(200).json({ ok: true });
+  if (isRateLimited(getIp(request))) return response.status(429).json({ ok: false, error: "Too many requests. Please wait a few minutes and try again." });
+
+  const formKey = process.env.GAPI_PORTAL_FORM_KEY;
+  if (!formKey) {
+    console.error("GAPI portal form key is missing.");
+    return response.status(503).json({ ok: false, error: "Enquiries are temporarily unavailable. Please contact GAPI on WhatsApp." });
+  }
+  try {
+    await savePortalEnquiry(parsed.payload, request, formKey);
+  } catch (error) {
+    console.error("GAPI portal delivery failed", error instanceof Error ? error.message : "Unknown error");
+    return response.status(502).json({ ok: false, error: "We could not confirm your enquiry. Please try again or contact GAPI on WhatsApp." });
+  }
+
+  // The portal already saved the enquiry. An email notification failure must not invite a second submission.
+  const eventId = (await sendEnquiryEmail(parsed.payload)) || randomUUID();
+  await sendMetaLead(request, eventId, getIp(request));
+  return response.status(202).json({ ok: true, id: eventId });
 }
