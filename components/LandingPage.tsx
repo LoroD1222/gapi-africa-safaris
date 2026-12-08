@@ -398,7 +398,6 @@ const inclusionGroups = [
   {
     title: "Included in this offer",
     icon: "/icons/included-1.svg",
-    bullet: "/icons/included-2.svg",
     tone: "olive",
     items: [
       "3 days of private Serengeti safari",
@@ -410,7 +409,6 @@ const inclusionGroups = [
   {
     title: "Confirmed in your quote",
     icon: "/icons/included-4.svg",
-    bullet: "/icons/included-3.svg",
     tone: "gold",
     items: [
       "Safari vehicle details",
@@ -425,7 +423,6 @@ const inclusionGroups = [
   {
     title: "Not included",
     icon: "/icons/included-5.svg",
-    bullet: "/icons/included-6.svg",
     tone: "muted",
     items: [
       "International flights",
@@ -446,10 +443,10 @@ function Included() {
       </div>
       <div className="included__grid">
         {inclusionGroups.map((group) => (
-          <article className="included-card" key={group.title}>
+          <article className="included-card" data-tone={group.tone} key={group.title}>
             <h3><span className={`included-card__icon included-card__icon--${group.tone}`}><Icon src={group.icon} size={16} /></span>{group.title}</h3>
             <ul>
-              {group.items.map((item) => <li key={item}><Icon src={group.bullet} size={5} /><span>{item}</span></li>)}
+              {group.items.map((item) => <li key={item}>{item}</li>)}
             </ul>
           </article>
         ))}

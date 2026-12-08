@@ -1125,7 +1125,8 @@ footer { contain-intrinsic-size: auto 140px; }
 
 .included__heading {
   gap: 14px;
-  left: 512px;
+  inset-inline: 0;
+  margin-inline: auto;
   position: absolute;
   top: 96px;
   width: 416px;
@@ -1135,10 +1136,12 @@ footer { contain-intrinsic-size: auto 140px; }
 .included__grid {
   display: grid;
   gap: 20px;
-  grid-template-columns: repeat(3, 386px);
-  left: 121px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  inset-inline: 0;
+  margin-inline: auto;
   position: absolute;
   top: 228px;
+  width: min(1198px, calc(100% - 96px));
 }
 
 .included-card {
@@ -1155,9 +1158,11 @@ footer { contain-intrinsic-size: auto 140px; }
 .included-card__icon--olive { background: rgba(94, 107, 58, 0.14); }
 .included-card__icon--gold { background: rgba(184, 146, 74, 0.14); }
 .included-card__icon--muted { background: rgba(110, 98, 85, 0.14); }
-.included-card ul { display: flex; flex-direction: column; gap: 12px; margin-top: 18px; }
-.included-card li { align-items: flex-start; display: flex; font-size: 15px; gap: 10px; line-height: 1.5; }
-.included-card li > img { flex: 0 0 5px; margin-top: 9px; }
+.included-card ul { display: grid; gap: 12px; list-style: disc outside; margin-top: 18px; padding-inline-start: 1em; }
+.included-card li { font-size: 15px; line-height: 1.5; padding-inline-start: 0.15em; }
+.included-card li::marker { color: var(--muted); }
+.included-card[data-tone="olive"] li::marker { color: var(--olive); }
+.included-card[data-tone="gold"] li::marker { color: var(--gold); }
 .included__note { bottom: 96px; color: var(--muted); font-size: 14px; left: 0; line-height: 18px; position: absolute; text-align: center; width: 100%; }
 
 /* Quote */
@@ -1424,8 +1429,6 @@ footer {
   .why__guides { left: calc(50% - 600px); }
   .stay__heading { left: calc(50% - 300px); }
   .why__intro { left: calc(50% - 602px); }
-  .included__heading { left: calc(50% - 208px); }
-  .included__grid { left: calc(50% - 599px); }
   .footer__brand { left: calc(50% - 600px); }
   .footer__contacts { right: calc(50% - 600px); }
 }
@@ -1535,7 +1538,7 @@ footer {
   .why__facts > div { flex: 1 1 0; }
   .guide-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
-  .included__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .included__grid { width: 100%; }
   .included__note { bottom: auto; left: auto; margin-top: 40px; position: relative; }
 
   .quote { padding: 24px 48px 96px; }
