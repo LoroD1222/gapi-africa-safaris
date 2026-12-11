@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { additionalSafariDestinations, includedSafariDays } from "@/lib/homepage-quote";
 import type { PhoneCountry } from "@/lib/phone-countries";
 import { accommodationOptions, accommodationStyles } from "./accommodation";
 import EnquirySuccess from "./EnquirySuccess";
@@ -60,6 +61,28 @@ export function QuoteForm({ phoneCountries }: { phoneCountries: PhoneCountry[] }
             <label className="field"><span>Number of adults<span className="sr-only"> (required)</span></span><input name="adults" type="number" min="1" defaultValue="2" required /></label>
             <label className="field"><span>Number of children (optional)</span><input name="children" type="number" min="0" defaultValue="0" /></label>
           </div>
+          <div className="field-row">
+            <label className="field">
+              <span>Total safari days (optional)</span>
+              <input name="safariDays" type="number" min={includedSafariDays} placeholder={`${includedSafariDays} days included`} />
+            </label>
+            <label className="field">
+              <span>Estimated total budget (optional)</span>
+              <input name="budget" type="text" placeholder="e.g. USD 4,000–5,000" maxLength={100} />
+            </label>
+          </div>
+          <fieldset className="quote-choices" aria-describedby="quote-destinations-help">
+            <legend>Additional destinations <span>(optional)</span></legend>
+            <p className="quote-choices__hint" id="quote-destinations-help">Serengeti and Zanzibar are included. Select any places you’d like to add.</p>
+            <div className="quote-destinations">
+              {additionalSafariDestinations.map((destination) => (
+                <label className="quote-destinations__option" key={destination}>
+                  <input type="checkbox" name="destinations" value={destination} />
+                  <span>{destination}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
           <fieldset className="quote-choices">
             <legend>Accommodation preference</legend>
             <div className="choice-group choice-group--form">
@@ -74,13 +97,20 @@ export function QuoteForm({ phoneCountries }: { phoneCountries: PhoneCountry[] }
             </div>
           </fieldset>
           <button className="button button--primary button--wide" type="submit">Next: Contact details <ArrowIcon /></button>
-          <small>Step 1 of 2 · No obligation · No budget required</small>
+          <small>Step 1 of 2 · No obligation</small>
         </fieldset>
 
         <fieldset className="quote-form__step" data-quote-step="2" disabled hidden>
           <p className="quote-form__summary" data-quote-summary aria-live="polite" />
           <label className="field"><span>Full name<span className="sr-only"> (required)</span></span><input name="name" autoComplete="name" placeholder="Your full name" maxLength={100} required /></label>
           <label className="field"><span>Email address<span className="sr-only"> (required)</span></span><input name="email" type="email" autoComplete="email" placeholder="you@example.com" maxLength={254} required /></label>
+          <label className="field">
+            <span>Your country or region (optional)</span>
+            <select name="guestCountry" autoComplete="country" defaultValue="">
+              <option value="">Choose your country or region</option>
+              {phoneCountries.map(({ iso, name }) => <option key={iso} value={iso}>{name}</option>)}
+            </select>
+          </label>
           <div className="field-row">
             <label className="field">
               <span>WhatsApp country or region</span>
@@ -178,7 +208,11 @@ const interactionCode = String.raw`
     const disabled = [...form.querySelectorAll('fieldset[disabled]')];
     disabled.forEach((fieldset) => { fieldset.disabled = false; });
     try {
-      return Object.fromEntries([...new FormData(form)].map(([key, value]) => [key, String(value).trim()]));
+      const fields = new FormData(form);
+      const destinations = fields.getAll('destinations');
+      fields.delete('destinations');
+      const values = Object.fromEntries([...fields].map(([key, value]) => [key, String(value).trim()]));
+      return { ...values, destinations };
     } finally {
       disabled.forEach((fieldset) => { fieldset.disabled = true; });
     }
@@ -192,7 +226,15 @@ const interactionCode = String.raw`
 
   const updateSummary = () => {
     const data = readQuote();
-    summary.textContent = [data.dates || 'Dates to be confirmed', travellers(data), data.accommodation + ' stays', data.kilimanjaro === 'Yes' ? 'Kilimanjaro extension requested' : 'No Kilimanjaro extension'].join(' · ');
+    summary.textContent = [
+      data.dates || 'Dates to be confirmed',
+      travellers(data),
+      data.safariDays && data.safariDays + ' safari days',
+      data.budget && 'Budget: ' + data.budget,
+      data.destinations.length > 0 && 'Added destinations: ' + data.destinations.join(', '),
+      data.accommodation + ' stays',
+      data.kilimanjaro === 'Yes' ? 'Kilimanjaro extension requested' : 'No Kilimanjaro extension',
+    ].filter(Boolean).join(' · ');
   };
 
   const setAccommodation = (value, announce = true) => {
@@ -305,10 +347,14 @@ const interactionCode = String.raw`
             dates: data.dates,
             adults: data.adults,
             children: data.children || '0',
+            safariDays: data.safariDays,
+            budget: data.budget,
+            destinations: data.destinations,
             accommodation: data.accommodation,
             kilimanjaro: data.kilimanjaro,
             name: data.name,
             email: data.email,
+            guestCountry: data.guestCountry,
             phone: data.phone,
             message: data.message,
             website: data.website,

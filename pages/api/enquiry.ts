@@ -1,8 +1,10 @@
 import { randomUUID } from "node:crypto";
 import type { NextApiRequest, NextApiResponse } from "next";
 import { Resend } from "resend";
+import { additionalSafariDestinations, includedSafariDays } from "@/lib/homepage-quote";
 import { sendMetaLead } from "@/lib/meta-lead";
 import { consentCookie } from "@/lib/meta-settings";
+import { phoneCountries } from "@/lib/phone-countries";
 
 type EnquirySource = "homepage-quote" | "itinerary";
 type EnquiryPayload = {
@@ -14,8 +16,12 @@ type EnquiryPayload = {
   children: string;
   accommodation?: string;
   kilimanjaro?: string;
+  safariDays?: string;
+  budget?: string;
+  destinations?: string[];
   name: string;
   email: string;
+  guestCountry?: string;
   phone?: string;
   message?: string;
   website?: string;
@@ -92,7 +98,40 @@ function parsePayload(body: unknown): { payload?: EnquiryPayload; error?: string
   if (!Number.isInteger(children) || children < 0 || children > 12) return { error: "Children must be between 0 and 12." };
   if (payload.accommodation && !allowedAccommodation.has(payload.accommodation)) return { error: "Invalid accommodation preference." };
   if (payload.kilimanjaro && !allowedKilimanjaro.has(payload.kilimanjaro)) return { error: "Invalid Kilimanjaro preference." };
+
+  if (source === "homepage-quote") {
+    const safariDays = typeof input.safariDays === "string" ? input.safariDays.trim() : "";
+    const totalSafariDays = Number(safariDays);
+    if (safariDays && (!Number.isSafeInteger(totalSafariDays) || totalSafariDays < includedSafariDays)) {
+      return { error: `Enter at least ${includedSafariDays} total safari days as a whole number.` };
+    }
+    payload.safariDays = safariDays && String(totalSafariDays);
+    payload.budget = clean(input.budget, 100);
+
+    const countryCode = typeof input.guestCountry === "string" ? input.guestCountry.trim() : "";
+    if (countryCode) {
+      const country = phoneCountries.find(({ iso }) => iso === countryCode);
+      if (!country) return { error: "Choose a valid country or region." };
+      payload.guestCountry = country.name;
+    }
+
+    const destinations = input.destinations ?? [];
+    if (!Array.isArray(destinations) || destinations.some(destination => !additionalSafariDestinations.includes(destination))) {
+      return { error: "Choose valid additional destinations." };
+    }
+    payload.destinations = additionalSafariDestinations.filter(destination => destinations.includes(destination));
+  }
   return { payload };
+}
+
+function quotePreferenceRows(payload: EnquiryPayload) {
+  const preferences: [string, string | undefined][] = [
+    ["Total safari days", payload.safariDays],
+    ["Estimated total budget", payload.budget],
+    ["Additional destinations", payload.destinations?.join(", ")],
+    ["Guest country or region", payload.guestCountry],
+  ];
+  return preferences.filter((row): row is [string, string] => Boolean(row[1]));
 }
 
 function rows(payload: EnquiryPayload) {
@@ -105,6 +144,7 @@ function rows(payload: EnquiryPayload) {
     ["Children", payload.children],
     ...(payload.accommodation ? [["Accommodation", payload.accommodation]] : []),
     ...(payload.kilimanjaro ? [["Kilimanjaro add-on", payload.kilimanjaro]] : []),
+    ...quotePreferenceRows(payload),
     ["Name", payload.name],
     ["Email", payload.email],
     ...(payload.phone ? [["WhatsApp", payload.phone]] : []),
@@ -122,6 +162,7 @@ async function savePortalEnquiry(payload: EnquiryPayload, request: NextApiReques
     payload.category && `Category: ${payload.category}`,
     payload.accommodation && `Accommodation: ${payload.accommodation}`,
     payload.kilimanjaro && `Kilimanjaro add-on: ${payload.kilimanjaro}`,
+    ...quotePreferenceRows(payload).map(([label, value]) => `${label}: ${value}`),
     payload.message,
   ].filter(Boolean).join("\n");
 

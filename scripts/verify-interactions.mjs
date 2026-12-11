@@ -138,10 +138,14 @@ async function runAtWidth(width) {
       dates: "2027-10-01",
       adults: "3",
       children: "1",
+      safariDays: "5",
+      budget: "EUR 4,000–5,000",
+      destinations: ["Ngorongoro Crater", "Tarangire National Park"],
       accommodation: "Comfort",
       kilimanjaro: "Yes",
       name: "Alex Safari",
       email: "alex.safari@example.com",
+      guestCountry: "FR",
       phone: "+44 7700 900123",
       message: "We enjoy birdwatching & beach walks.\nPlease suggest a relaxed itinerary.",
     };
@@ -209,6 +213,17 @@ async function runAtWidth(width) {
     await form.locator('input[name="dates"]').fill(details.dates);
     await form.locator('input[name="adults"]').fill(details.adults);
     await form.locator('input[name="children"]').fill(details.children);
+    const safariDays = form.getByRole("spinbutton", { name: "Total safari days (optional)" });
+    const budget = form.getByRole("textbox", { name: "Estimated total budget (optional)" });
+    const guestCountry = form.getByRole("combobox", { name: "Your country or region (optional)" });
+    const destinations = details.destinations.map(name => form.getByRole("checkbox", { name }));
+    await safariDays.fill("2");
+    await next.click();
+    assert.equal(await form.getAttribute("data-step"), "1");
+    assert.equal(await safariDays.evaluate(element => element.validity.rangeUnderflow), true);
+    await safariDays.fill(details.safariDays);
+    await budget.fill(details.budget);
+    for (const destination of destinations) await destination.check();
     await next.click();
     assert.equal(await form.getAttribute("data-step"), "2");
     let summary = await form.locator("[data-quote-summary]").innerText();
@@ -216,6 +231,9 @@ async function runAtWidth(width) {
       assert.ok(summary.includes(value), `Step-two summary should show ${value}`);
     }
     assert.match(summary, /Kilimanjaro/i);
+    for (const value of [`${details.safariDays} safari days`, details.budget, ...details.destinations]) {
+      assert.ok(summary.includes(value), `Step-two summary should show ${value}`);
+    }
 
     await submit.click();
     assert.equal(await done.isVisible(), false, "Missing required contact fields should prevent preparing the request");
@@ -225,6 +243,7 @@ async function runAtWidth(width) {
     assert.equal(await done.isVisible(), false, "Invalid email should prevent preparing the request");
     assert.equal(await form.locator('input[name="email"]').evaluate((element) => element.validity.typeMismatch), true);
     await form.locator('input[name="email"]').fill(details.email);
+    await guestCountry.selectOption(details.guestCountry);
     const phone = form.locator('input[name="phone"]');
     await submit.click();
     assert.equal(await phone.evaluate((element) => element.validity.valueMissing), true);
@@ -247,6 +266,7 @@ async function runAtWidth(width) {
     assert.equal(await phone.inputValue(), "+44 755 002 800");
     await phone.fill(details.phone);
     assert.equal(await country.inputValue(), "GB");
+    assert.equal(await guestCountry.inputValue(), details.guestCountry);
     await form.locator('textarea[name="message"]').fill(details.message);
 
     await form.getByRole("button", { name: "Back", exact: true }).click();
@@ -254,12 +274,16 @@ async function runAtWidth(width) {
     for (const name of ["dates", "adults", "children"]) {
       assert.equal(await form.locator(`input[name="${name}"]`).inputValue(), details[name]);
     }
+    assert.equal(await safariDays.inputValue(), details.safariDays);
+    assert.equal(await budget.inputValue(), details.budget);
+    for (const destination of destinations) assert.equal(await destination.isChecked(), true);
     await assertStyle(page, "Comfort");
     assert.equal(await radio(form, "kilimanjaro", "Yes").isChecked(), true);
     await next.click();
     for (const name of ["name", "email", "phone"]) {
       assert.equal(await form.locator(`input[name="${name}"]`).inputValue(), details[name]);
     }
+    assert.equal(await guestCountry.inputValue(), details.guestCountry);
     assert.equal(await form.locator('textarea[name="message"]').inputValue(), details.message);
     await submit.click();
     await form.getByText("Please try again.", { exact: true }).waitFor();
@@ -273,10 +297,14 @@ async function runAtWidth(width) {
       dates: details.dates,
       adults: details.adults,
       children: details.children,
+      safariDays: details.safariDays,
+      budget: details.budget,
+      destinations: details.destinations,
       accommodation: details.accommodation,
       kilimanjaro: details.kilimanjaro,
       name: details.name,
       email: details.email,
+      guestCountry: details.guestCountry,
       phone: details.phone,
       message: details.message,
       website: "",
@@ -301,6 +329,9 @@ async function runAtWidth(width) {
     await form.locator('input[name="dates"]').fill(details.dates);
     await form.locator('input[name="adults"]').fill(details.adults);
     await form.locator('input[name="children"]').fill(details.children);
+    await safariDays.clear();
+    await budget.clear();
+    for (const destination of destinations) await destination.uncheck();
     await choose(form, "accommodation", details.accommodation);
     await choose(form, "kilimanjaro", details.kilimanjaro);
     await assertStyle(page, details.accommodation);
@@ -309,6 +340,7 @@ async function runAtWidth(width) {
     summary = await form.locator("[data-quote-summary]").innerText();
     assert.ok(summary.includes(details.dates));
     assert.ok(summary.includes(details.accommodation));
+    await guestCountry.selectOption("");
     await form.locator('input[name="phone"]').fill(details.phone);
     await form.locator('textarea[name="message"]').fill(details.message);
     await submit.click();
@@ -317,6 +349,10 @@ async function runAtWidth(width) {
     assert.equal(submissions[1].dates, details.dates);
     assert.equal(submissions[1].accommodation, details.accommodation);
     assert.equal(submissions[1].kilimanjaro, details.kilimanjaro);
+    assert.equal(submissions[1].safariDays, "");
+    assert.equal(submissions[1].budget, "");
+    assert.deepEqual(submissions[1].destinations, []);
+    assert.equal(submissions[1].guestCountry, "");
 
     await page.getByRole("link", { name: "Get My Free Quote", exact: true }).first().click();
     assert.equal(await form.isVisible(), true, "A quote CTA should reopen a prepared request");

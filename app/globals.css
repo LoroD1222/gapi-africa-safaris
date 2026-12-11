@@ -1244,10 +1244,27 @@ footer { contain-intrinsic-size: auto 140px; }
 .quote-choices { min-inline-size: 0; border: 0; display: flex; flex-direction: column; gap: 8px; padding: 0; width: 100%; }
 .quote-choices legend { margin-bottom: 8px; }
 .quote-choices legend span { color: var(--muted); font-weight: 400; }
+.quote-choices__hint { color: var(--muted); font-size: 13px; line-height: 1.5; }
+.quote-destinations { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.quote-destinations__option {
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  font-size: 14px;
+  gap: 10px;
+  line-height: 1.35;
+  min-height: 44px;
+  padding: 8px 12px;
+}
+.quote-destinations__option input { accent-color: var(--olive); flex: 0 0 16px; height: 16px; }
+.quote-destinations__option:has(input:checked) { border-color: var(--olive); }
 .choice-group.choice-group--form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 100%; }
 .choice-group.choice-group--two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .choice-group--form .choice { min-width: 0; padding-inline: 8px; }
 @container quote-form (max-width: 20rem) {
+  .quote-destinations { grid-template-columns: minmax(0, 1fr); }
   .choice-group--form:not(.choice-group--two) { grid-template-columns: 1fr; }
 }
 .quote-form > small { color: var(--muted); font-size: 13px; line-height: 17px; }
