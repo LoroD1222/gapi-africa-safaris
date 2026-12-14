@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/next";
 import type { AppProps } from "next/app";
 import localFont from "next/font/local";
 import { metaPixelId } from "@/lib/meta-settings";
@@ -29,6 +30,7 @@ export default function App({ Component, pageProps, router }: AppProps) {
   return (
     <div className={`${dmSans.variable} ${playfair.variable} site-fonts`}>
       <Component {...pageProps} />
+      <Analytics />
     </div>
   );
 }
